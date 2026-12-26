@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordQuest Arena — Primary School English Challenge!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (playful, rounded for kids) & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for procedural sound effects (no external URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(-45deg, #D4FC79, #96E6A1, #A1C4FD, #FBC2EB);
+            background-size: 300% 300%;
+            animation: gradientShift 14s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* Floating background English doodles */
+        .bg-doodles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .doodle {
+            position: absolute;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            opacity: 0.14;
+            user-select: none;
+            animation: drift 12s ease-in-out infinite;
+        }
+        @keyframes drift {
+            0%, 100% { transform: translateY(0px) rotate(-6deg); }
+            50% { transform: translateY(-22px) rotate(8deg); }
+        }
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .bubble-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.13);
+        }
+        .bubble-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 9px 0 rgba(0, 0, 0, 0.13);
+        }
+        .bubble-btn:active {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.13);
+        }
+        .card-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+            50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .streak-fire {
+            animation: firePulse 0.7s ease-in-out infinite alternate;
+        }
+        @keyframes firePulse {
+            from { transform: scale(1); filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5)); }
+            to { transform: scale(1.12); filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.9)); }
+        }
+        .option-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.10);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 7px 0 rgba(15, 23, 42, 0.12);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(3px) scale(0.985);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.10);
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- Floating Decorative English Symbols -->
+    <div class="bg-doodles" aria-hidden="true">
+        <span class="doodle text-7xl text-emerald-600" style="top:8%; left:4%; animation-delay:0s;">Aa</span>
+        <span class="doodle text-6xl text-sky-600" style="top:18%; right:6%; animation-delay:2s;">?!</span>
+        <span class="doodle text-7xl text-amber-500" style="bottom:14%; left:7%; animation-delay:4s;">&amp;</span>
+        <span class="doodle text-6xl text-fuchsia-500" style="bottom:20%; right:8%; animation-delay:1s;">“ ”</span>
+        <span class="doodle text-5xl text-indigo-500" style="top:45%; left:2%; animation-delay:3s;">★</span>
+        <span class="doodle text-5xl text-teal-600" style="top:55%; right:3%; animation-delay:5s;">Bb</span>
+        <span class="doodle text-6xl text-rose-400" style="top:78%; left:40%; animation-delay:2.5s;">✎</span>
+        <span class="doodle text-5xl text-amber-400" style="top:6%; left:48%; animation-delay:1.5s;">✨</span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-10 w-full max-w-4xl flex items-center justify-between mb-4 bg-white/85 backdrop-blur-md px-4 py-3 rounded-3xl shadow-lg border-2 border-white">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+            <div class="w-11 h-11 bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-500 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-md floating">
+                📖
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-emerald-600 via-sky-600 to-fuchsia-600 bg-clip-text text-transparent leading-none">
+                    WordQuest Arena
+                </h1>
+                <p class="text-[11px] font-bold text-slate-500 tracking-wide uppercase">Read • Master • Win!</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Sound Toggle -->
+            <button id="soundToggle" onclick="toggleSound()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 sm:px-3 sm:py-2 rounded-2xl font-bold text-sm flex items-center gap-1 transition" title="Toggle Sound">
+                <span id="soundIcon">🔊</span>
+                <span class="hidden sm:inline" id="soundText">Sound</span>
+            </button>
+            <!-- Leaderboard Button -->
+            <button onclick="openLeaderboard()" class="bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-amber-950 px-3 py-2 rounded-2xl font-bold text-sm shadow-sm flex items-center gap-1 transition bubble-btn">
+                🏆 <span class="hidden sm:inline">Top Scores</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="relative z-10 w-full max-w-4xl flex-1 flex flex-col items-center justify-center">
+
+        <!-- HOME SCREEN -->
+        <section id="homeScreen" class="w-full card-pop">
+            <!-- Hero Banner -->
+            <div class="text-center mb-6 sm:mb-8">
+                <div class="inline-block bg-white/95 px-4 py-1.5 rounded-full text-sm font-extrabold text-teal-700 shadow-sm mb-3 border border-teal-100">
+                    📚 Singapore Primary English • P1 to P6
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-bold text-slate-800 drop-shadow-sm mb-2">
+                    Ready to Become a <span class="bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent underline decoration-wavy decoration-amber-400">Word Champion</span>?
+                </h2>
+                <p class="text-slate-600 font-semibold text-base sm:text-lg max-w-xl mx-auto">
+                    Tackle tricky grammar, vocabulary, synthesis &amp; editing challenges — solo or live against friends!
+                </p>
+            </div>
+
+            <!-- Step 1: Choose Game Mode -->
+            <div class="mb-6">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-700 mb-3 flex items-center gap-2">
+                    <span class="bg-emerald-600 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm">1</span>
+                    Choose Your Mode
+                </h3>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="modeSelector">
+                    <!-- Time Blitz -->
+                    <button onclick="selectMode('blitz')" data-mode="blitz" class="mode-card bubble-btn bg-gradient-to-br from-rose-500 to-orange-500 text-white p-4 rounded-3xl text-left border-4 border-amber-300 pulse-glow">
+                        <div class="text-3xl mb-2">⚡</div>
+                        <div class="font-fun font-bold text-lg leading-tight">60s Time Blitz</div>
+                        <div class="text-xs text-rose-100 mt-1 font-semibold">Answer as many as you can in 60 seconds!</div>
+                    </button>
+
+                    <!-- Streak Survival -->
+                    <button onclick="selectMode('survival')" data-mode="survival" class="mode-card bubble-btn bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-3xl text-left border-4 border-transparent">
+                        <div class="text-3xl mb-2">🔥</div>
+                        <div class="font-fun font-bold text-lg leading-tight">Streak Survival</div>
+                        <div class="text-xs text-emerald-100 mt-1 font-semibold">3 lives only! Build huge streaks for bonus points.</div>
+                    </button>
+
+                    <!-- Practice Mode -->
+                    <button onclick="selectMode('practice')" data-mode="practice" class="mode-card bubble-btn bg-gradient-to-br from-sky-500 to-blue-600 text-white p-4 rounded-3xl text-left border-4 border-transparent">
+                        <div class="text-3xl mb-2">📚</div>
+                        <div class="font-fun font-bold text-lg leading-tight">Chill Practice</div>
+                        <div class="text-xs text-sky-100 mt-1 font-semibold">No timer, 10 questions at your own pace.</div>
+                    </button>
+
+                    <!-- Multiplayer Battle Mode -->
+                    <button onclick="selectMode('multiplayer')" data-mode="multiplayer" class="mode-card bubble-btn bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white p-4 rounded-3xl text-left border-4 border-transparent relative overflow-hidden">
+                        <div class="text-3xl mb-2">⚔️</div>
+                        <div class="font-fun font-bold text-lg leading-tight">Multiplayer Battle</div>
+                        <div class="text-xs text-pink-100 mt-1 font-semibold">Same 10 questions! Fastest &amp; highest score wins.</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Choose Level & Topic -->
+            <div id="levelTopicSection" class="bg-white/90 backdrop-blur-sm rounded-3xl p-4 sm:p-6 shadow-xl border-2 border-white mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-700 flex items-center gap-2">
+                        <span class="bg-sky-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm">2</span>
+                        Choose Level &amp; Topic
+                    </h3>
+                </div>
+
+                <!-- Level Tabs (P1 - P6) -->
+                <div class="flex flex-wrap gap-2 mb-4" id="levelTabs"></div>
+
+                <!-- Topic Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3" id="topicGrid"></div>
+            </div>
+
+            <!-- Player Name & Start Button -->
+            <div class="flex flex-col items-center gap-2 mb-4">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-xl">
+                    <input id="playerNameInput" type="text" maxlength="16" placeholder="Enter your nickname..."
+                        oninput="document.getElementById('nameErrorMsg').classList.add('hidden'); this.classList.remove('border-rose-400', 'bg-rose-50')"
+                        class="w-full sm:flex-1 bg-white border-4 border-white focus:border-emerald-400 focus:outline-none px-5 py-3.5 rounded-3xl font-fun font-bold text-lg text-slate-700 shadow-lg text-center sm:text-left" />
+                    <button onclick="startGame()" class="bubble-btn w-full sm:w-auto bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-white font-fun font-bold text-xl px-10 py-4 rounded-3xl shadow-xl whitespace-nowrap">
+                        🚀 START QUEST!
+                    </button>
+                </div>
+                <p id="nameErrorMsg" class="hidden text-xs font-extrabold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
+                    ✏️ Please enter your nickname first so we can save your score!
+                </p>
+            </div>
+        </section>
+
+        <!-- MULTIPLAYER LOBBY SCREEN -->
+        <section id="multiplayerLobbyScreen" class="w-full max-w-lg hidden card-pop">
+            <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-6 sm:p-8 shadow-2xl border-4 border-white text-center">
+                <div class="text-4xl mb-2 floating">⚔️</div>
+                <h2 class="font-fun font-bold text-3xl text-slate-800 mb-1">Multiplayer Battle</h2>
+                <p class="text-slate-500 font-bold text-sm mb-6">Compete on the exact same 10 questions — fastest &amp; highest score wins!</p>
+
+                <!-- Entry View: Create or Join -->
+                <div id="mpEntryView" class="space-y-4">
+                    <input id="mpNicknameInput" type="text" maxlength="16" placeholder="Your nickname..."
+                        oninput="document.getElementById('playerNameInput').value = this.value;"
+                        class="w-full text-center font-fun font-bold text-lg bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:outline-none py-3 px-4 rounded-2xl text-slate-700" />
+                    <button onclick="createRoom()" class="bubble-btn w-full bg-gradient-to-r from-fuchsia-500 to-pink-600 text-white font-fun font-bold text-xl py-3.5 rounded-2xl shadow-md">
+                        ✨ Create Room
+                    </button>
+                    <div class="flex items-center gap-3 text-slate-400 font-bold text-xs uppercase">
+                        <div class="flex-1 h-0.5 bg-slate-200"></div> OR <div class="flex-1 h-0.5 bg-slate-200"></div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="joinRoomCodeInput" type="text" maxlength="4" placeholder="CODE"
+                            class="flex-1 text-center uppercase tracking-widest font-fun font-bold text-xl bg-slate-50 border-2 border-slate-200 focus:border-fuchsia-500 focus:outline-none py-3 rounded-2xl" />
+                        <button onclick="joinRoom()" class="bubble-btn bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold text-lg px-6 py-3 rounded-2xl">
+                            Join
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Room Waiting View -->
+                <div id="mpRoomView" class="hidden space-y-4">
+                    <div class="bg-fuchsia-50 border-2 border-fuchsia-200 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-fuchsia-500 uppercase tracking-wider">Room Code</div>
+                        <div id="mpRoomCodeDisplay" class="font-fun font-bold text-4xl text-fuchsia-700 tracking-[0.25em] my-1">----</div>
+                        <div id="mpRoomMeta" class="text-xs font-bold text-slate-500 mb-3">Level: P1</div>
+                        <button id="copyRoomLinkBtn" onclick="copyRoomLink()" class="bubble-btn inline-flex items-center gap-1.5 bg-white hover:bg-fuchsia-100 text-fuchsia-700 border-2 border-fuchsia-300 font-fun font-bold text-sm px-4 py-1.5 rounded-xl transition">
+                            🔗 Copy Invite Link
+                        </button>
+                    </div>
+                    <div class="bg-slate-50 border-2 border-slate-100 rounded-2xl p-3 text-left">
+                        <div class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">
+                            Players Joined (<span id="mpPlayerCount">0</span>)
+                        </div>
+                        <div id="mpPlayerList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                    </div>
+                    <div id="mpHostControls" class="hidden">
+                        <button onclick="hostStartMatch()" class="bubble-btn w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-fun font-bold text-xl py-3.5 rounded-2xl shadow-md">
+                            🚀 Start Battle!
+                        </button>
+                    </div>
+                    <div id="mpGuestWaiting" class="hidden text-sm font-bold text-slate-500 animate-pulse">
+                        Waiting for host to start the battle...
+                    </div>
+                </div>
+
+                <p id="mpErrorMsg" class="hidden mt-4 text-xs font-extrabold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-full"></p>
+
+                <button onclick="leaveMultiplayerLobby()" class="mt-5 text-sm font-bold text-slate-400 hover:text-slate-600 transition">
+                    ← Back to Home
+                </button>
+            </div>
+        </section>
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="w-full max-w-2xl hidden">
+            <!-- Top HUD Bar -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-3 mb-3">
+                <div class="bg-white/90 rounded-2xl p-2.5 text-center shadow-sm border border-white">
+                    <div class="text-[10px] font-extrabold text-slate-400 uppercase">Score</div>
+                    <div id="hudScore" class="font-fun font-bold text-xl sm:text-2xl text-emerald-600">0</div>
+                </div>
+                <div id="streakCard" class="bg-white/90 rounded-2xl p-2.5 text-center shadow-sm border border-white transition">
+                    <div class="text-[10px] font-extrabold text-slate-400 uppercase">Streak</div>
+                    <div id="hudStreak" class="font-fun font-bold text-xl sm:text-2xl text-amber-500">0 <span class="text-base">🔥</span></div>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-2.5 text-center shadow-sm border border-white">
+                    <div id="hudExtraLabel" class="text-[10px] font-extrabold text-slate-400 uppercase">Time</div>
+                    <div id="hudExtraValue" class="font-fun font-bold text-xl sm:text-2xl text-rose-500">60s</div>
+                </div>
+                <button onclick="confirmQuit()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-2xl p-2.5 text-center shadow-sm border border-rose-200 font-fun font-bold text-sm transition">
+                    ✕ Quit
+                </button>
+            </div>
+
+            <!-- Live Multiplayer Race Strip -->
+            <div id="mpLiveBoard" class="hidden mb-3 bg-white/90 rounded-2xl px-3 py-2 shadow-sm border border-fuchsia-200 overflow-x-auto">
+                <div id="mpLiveScores" class="flex items-center gap-2"></div>
+            </div>
+
+            <!-- Timer Progress Bar -->
+            <div id="timerBarWrapper" class="w-full h-3.5 bg-white/70 rounded-full overflow-hidden mb-4 shadow-inner border border-white">
+                <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-100 rounded-full" style="width: 100%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard" class="bg-white/95 rounded-[2rem] p-5 sm:p-8 shadow-2xl border-4 border-white text-center relative overflow-hidden card-pop">
+                <!-- Badge -->
+                <div class="flex items-center justify-center gap-2 mb-3 flex-wrap">
+                    <span id="qLevelBadge" class="bg-emerald-100 text-emerald-700 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wide">P1</span>
+                    <span id="qTopicBadge" class="bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full">Articles</span>
+                    <span id="qTimerBadge" class="hidden bg-amber-100 text-amber-700 font-extrabold text-xs px-3 py-1 rounded-full">⏱️ 0.0s</span>
+                </div>
+
+                <!-- Feedback Toast inside card -->
+                <div id="feedbackBanner" class="min-h-[2rem] mb-2 flex items-center justify-center font-fun font-bold text-base sm:text-lg"></div>
+
+                <!-- Helpful Clue Box (for solo modes on wrong answer) -->
+                <div id="clueBox" class="hidden mb-4 bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-2xl px-4 py-2.5 text-sm font-bold text-left max-w-lg mx-auto">
+                    <div class="flex items-start gap-2">
+                        <span class="text-lg leading-none">💡</span>
+                        <div class="flex-1">
+                            <span id="clueText">Clue will appear here.</span>
+                            <button onclick="revealAndSkip()" class="block mt-1.5 text-[11px] font-extrabold text-amber-700 underline hover:text-amber-900">
+                                Still stuck? Show answer &amp; next →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Display -->
+                <div id="questionText" class="font-fun font-bold text-xl sm:text-2xl text-slate-800 mb-6 min-h-[84px] flex items-center justify-center flex-wrap leading-relaxed px-2">
+                    Loading question...
+                </div>
+
+                <!-- Multiple-Choice Options Grid -->
+                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto"></div>
+
+                <!-- Typed Answer Box (for Past Tense, Synthesis & Transformation, STELLAR Spelling & Participles) -->
+                <div id="typedAnswerBox" class="hidden flex-col items-center justify-center gap-3 max-w-xl mx-auto mt-2">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+                        <input id="answerInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                            placeholder="Type your answer..."
+                            class="w-full sm:flex-1 text-center font-fun font-bold text-xl sm:text-2xl bg-slate-50 border-4 border-slate-200 focus:border-emerald-500 focus:bg-emerald-50 focus:outline-none py-3.5 px-5 rounded-3xl text-slate-800 transition"
+                            onkeydown="if (event.key === 'Enter') submitTypedAnswer()" />
+                        <button onclick="submitTypedAnswer()" class="bubble-btn w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-fun font-bold text-xl px-8 py-4 rounded-3xl shadow-md whitespace-nowrap">
+                            ✅ Submit
+                        </button>
+                    </div>
+                    <p id="answerHint" class="text-xs font-bold text-slate-400">
+                        Press <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">Enter</span> to submit
+                    </p>
+                </div>
+
+                <!-- Per-Question Fastest Time Results (Multiplayer) -->
+                <div id="mpRoundResultBox" class="hidden mt-6 bg-fuchsia-50 border-2 border-fuchsia-200 rounded-2xl p-4 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-fun font-bold text-fuchsia-700 text-sm">⚡ Fastest This Question</span>
+                        <span id="mpRoundCountdown" class="text-xs font-extrabold text-fuchsia-500">Next in 2s...</span>
+                    </div>
+                    <div id="mpRoundList" class="space-y-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULT SCREEN -->
+        <section id="resultScreen" class="w-full max-w-lg hidden card-pop">
+            <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-6 sm:p-8 shadow-2xl border-4 border-white text-center">
+                <div class="text-5xl mb-2 floating" id="resEmoji">🎉</div>
+                <h2 class="font-fun font-bold text-3xl text-slate-800 mb-1" id="resTitle">Awesome Job!</h2>
+                <p class="text-slate-500 font-bold text-sm mb-6" id="resSubtitle">Here is how you did in this round:</p>
+
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="bg-emerald-50 border-2 border-emerald-100 rounded-2xl p-3">
+                        <div class="text-[10px] font-extrabold text-emerald-500 uppercase">Score</div>
+                        <div id="resScore" class="font-fun font-bold text-2xl text-emerald-600">0</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-3">
+                        <div class="text-[10px] font-extrabold text-sky-500 uppercase">Accuracy</div>
+                        <div id="resAccuracy" class="font-fun font-bold text-2xl text-sky-600">0%</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-100 rounded-2xl p-3">
+                        <div id="resThirdLabel" class="text-[10px] font-extrabold text-amber-500 uppercase">Best Streak</div>
+                        <div id="resStreak" class="font-fun font-bold text-2xl text-amber-600">0🔥</div>
+                    </div>
+                </div>
+
+                <!-- Multiplayer Final Podium -->
+                <div id="mpFinalPodium" class="hidden mb-6 text-left bg-fuchsia-50 border-2 border-fuchsia-200 rounded-2xl p-4">
+                    <div class="font-fun font-bold text-fuchsia-700 text-base mb-2 text-center">🏆 Final Battle Standings</div>
+                    <div id="mpFinalList" class="space-y-2"></div>
+                    <p class="text-[10px] font-bold text-slate-400 text-center mt-2">Ranked by highest score, then fastest total time</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="playAgainBtn" onclick="handlePlayAgain()" class="flex-1 bubble-btn bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-fun font-bold text-lg py-3 rounded-2xl">
+                        🔄 Play Again
+                    </button>
+                    <button onclick="goHome()" class="flex-1 bubble-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-fun font-bold text-lg py-3 rounded-2xl">
+                        🏠 Home
+                    </button>
+                </div>
+                <p id="mpRematchHint" class="hidden text-xs font-bold text-fuchsia-600 mt-3 animate-pulse">
+                    Waiting for host to start a rematch with new questions...
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 w-full max-w-4xl text-center text-xs font-bold text-slate-600 mt-6">
+        Made for Primary School English Champions 🌟 • Beat your own high score!
+    </footer>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboardModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border-4 border-amber-300 card-pop">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-fun font-bold text-2xl text-slate-800 flex items-center gap-2">
+                    🏆 Global Hall of Fame
+                </h3>
+                <button onclick="closeLeaderboard()" class="bg-slate-100 hover:bg-slate-200 w-8 h-8 rounded-full font-bold text-slate-600">✕</button>
+            </div>
+            <!-- Level Filter Tabs -->
+            <div id="leaderboardLevelTabs" class="flex flex-wrap gap-1.5 mb-2"></div>
+            <!-- Mode Filter Tabs -->
+            <div id="leaderboardModeTabs" class="flex flex-wrap gap-1.5 mb-3 pb-2 border-b border-slate-100"></div>
+            <div id="leaderboardList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            <p class="mt-4 w-full text-center text-xs font-bold text-slate-400">
+                🌍 Shared live across all players • Filter by level &amp; mode!
+            </p>
+        </div>
+    </div>
+
+    <!-- Quit Confirmation Modal -->
+    <div id="quitModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border-4 border-rose-200 text-center card-pop">
+            <div class="text-4xl mb-2">🥺</div>
+            <h3 class="font-fun font-bold text-2xl text-slate-800 mb-2">Leave the quest?</h3>
+            <p class="text-slate-500 font-bold text-sm mb-5">Your current streak and score will be lost.</p>
+            <div class="flex gap-3">
+                <button onclick="closeQuitModal()" class="flex-1 bubble-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-fun font-bold py-3 rounded-2xl">
+                    Keep Playing
+                </button>
+                <button onclick="executeQuit()" class="flex-1 bubble-btn bg-rose-500 hover:bg-rose-400 text-white font-fun font-bold py-3 rounded-2xl">
+                    Quit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase (Multiplayer Rooms & Global Leaderboard) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'wordquest-arena';
+        const firebaseConfig = {
+            apiKey: "AIzaSyDYFTAu_5ikfVijK3d478lXpGlQshvtfm8",
+            authDomain: "mathdash-arena.firebaseapp.com",
+            projectId: "mathdash-arena",
+            storageBucket: "mathdash-arena.firebasestorage.app",
+            messagingSenderId: "965020965533",
+            appId: "1:965020965533:web:fb9e74bf232c0dfe6e5274",
+            measurementId: "G-N8SQCSBT54"
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUserId = null;
+        let activeRoomUnsub = null;
+        let currentRoomCode = null;
+        let isRoomHost = false;
+        let globalScores = [];
+        let leaderboardUnsub = null;
+        let latestRoomData = null;
+        let lastSeenMatchId = 0;
+
+        async function initFirebase() {
+            if (!firebaseConfig) return;
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (tokenErr) {
+                        // Fall back to anonymous sign-in when the host token belongs to another project
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUserId = auth.currentUser?.uid || crypto.randomUUID();
+                subscribeToGlobalLeaderboard();
+            } catch (e) {
+                console.error("Auth error:", e);
+            }
+        }
+        initFirebase();
+
+        function subscribeToGlobalLeaderboard() {
+            if (!db || !currentUserId) return;
+            if (leaderboardUnsub) leaderboardUnsub();
+            const scoresRef = collection(db, 'artifacts', appId, 'public', 'data', 'wordquest_global_scores');
+            leaderboardUnsub = onSnapshot(scoresRef, (snap) => {
+                const list = [];
+                snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.score || 0) - (a.score || 0));
+                globalScores = list;
+                if (!document.getElementById('leaderboardModal').classList.contains('hidden')) {
+                    window.renderGlobalLeaderboard();
+                }
+            }, (err) => {
+                console.error("Global leaderboard listener error:", err);
+            });
+        }
+
+        window.saveGlobalScore = async function (name, score, modeLabel, level, topicName) {
+            if (!db || !currentUserId || score <= 0) return;
+            try {
+                const scoresRef = collection(db, 'artifacts', appId, 'public', 'data', 'wordquest_global_scores');
+                await addDoc(scoresRef, {
+                    name,
+                    score,
+                    mode: modeLabel,
+                    level,
+                    topic: topicName || '',
+                    userId: currentUserId,
+                    createdAt: Date.now(),
+                    date: new Date().toLocaleDateString()
+                });
+            } catch (e) {
+                console.error("Global score save error:", e);
+            }
+        };
+
+        window.getGlobalScores = () => globalScores;
+        window.getCurrentUserId = () => currentUserId;
+        window.isCurrentRoomHost = () => isRoomHost;
+        window.hasActiveRoom = () => Boolean(currentRoomCode);
+
+        window.getCurrentRoomPlayersSorted = function () {
+            if (!latestRoomData || !latestRoomData.players) return [];
+            return Object.entries(latestRoomData.players)
+                .map(([id, p]) => ({ id, ...p }))
+                .sort((a, b) => {
+                    if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+                    return (a.totalTime || 9999) - (b.totalTime || 9999);
+                });
+        };
+
+        window.leaveMultiplayerLobby = function () {
+            if (activeRoomUnsub) { activeRoomUnsub(); activeRoomUnsub = null; }
+            currentRoomCode = null;
+            isRoomHost = false;
+            latestRoomData = null;
+            lastSeenMatchId = 0;
+            document.getElementById('mpLiveBoard').classList.add('hidden');
+            document.getElementById('multiplayerLobbyScreen').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+        };
+
+        window.createRoom = async function () {
+            if (!db || !currentUserId) {
+                showMpError("Connecting to multiplayer server... try again in a second!");
+                return;
+            }
+            const name = document.getElementById('playerNameInput').value.trim() || 'Host';
+            const code = genCode();
+            currentRoomCode = code;
+            isRoomHost = true;
+            lastSeenMatchId = 0;
+
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wordquest_rooms', code);
+            await setDoc(roomRef, {
+                code,
+                hostId: currentUserId,
+                level: selectedLevel,
+                topicId: selectedTopicId,
+                status: 'waiting',
+                matchId: 0,
+                questions: [],
+                roundResults: {},
+                createdAt: Date.now(),
+                players: {
+                    [currentUserId]: { name, score: 0, totalTime: 0 }
+                }
+            });
+            subscribeToRoom(code);
+        };
+
+        window.joinRoom = async function () {
+            if (!db || !currentUserId) {
+                showMpError("Connecting to multiplayer server... try again in a second!");
+                return;
+            }
+            const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
+            if (code.length !== 4) {
+                showMpError("Please enter a 4-letter room code.");
+                return;
+            }
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wordquest_rooms', code);
+            const snap = await getDoc(roomRef);
+            if (!snap.exists()) {
+                showMpError("Room not found! Double check the code.");
+                return;
+            }
+            const name = document.getElementById('playerNameInput').value.trim() || 'Player';
+            currentRoomCode = code;
+            isRoomHost = false;
+            lastSeenMatchId = snap.data().matchId || 0;
+
+            await updateDoc(roomRef, {
+                [`players.${currentUserId}`]: { name, score: 0, totalTime: 0 }
+            });
+            subscribeToRoom(code);
+        };
+
+        function subscribeToRoom(code) {
+            if (activeRoomUnsub) activeRoomUnsub();
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wordquest_rooms', code);
+
+            document.getElementById('mpEntryView').classList.add('hidden');
+            document.getElementById('mpRoomView').classList.remove('hidden');
+            document.getElementById('mpErrorMsg').classList.add('hidden');
+            document.getElementById('mpRoomCodeDisplay').textContent = code;
+
+            activeRoomUnsub = onSnapshot(roomRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                latestRoomData = data;
+                const topic = TOPICS.find(t => t.id === data.topicId);
+                document.getElementById('mpRoomMeta').textContent = `Level: ${data.level} • ${topic ? topic.name : data.topicId}`;
+
+                const playersArr = window.getCurrentRoomPlayersSorted();
+                document.getElementById('mpPlayerCount').textContent = playersArr.length;
+                document.getElementById('mpPlayerList').innerHTML = playersArr.map((p) => `
+                    <div class="flex items-center justify-between bg-white px-4 py-2 rounded-2xl border border-slate-100 shadow-sm">
+                        <div class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <span>${p.id === data.hostId ? '👑' : '🧑'}</span>
+                            ${p.name} ${p.id === currentUserId ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">You</span>' : ''}
+                        </div>
+                        <span class="font-fun font-bold text-emerald-600">${p.score || 0} pts</span>
+                    </div>
+                `).join('');
+
+                document.getElementById('mpLiveScores').innerHTML = playersArr.map((p, i) => `
+                    <span class="whitespace-nowrap bg-fuchsia-50 border border-fuchsia-200 px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700">
+                        ${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`} ${p.name}: <b class="text-fuchsia-600">${p.score || 0}</b> <span class="text-slate-400">(${Number(p.totalTime || 0).toFixed(1)}s)</span>
+                    </span>
+                `).join('');
+
+                if (typeof window.refreshMpRoundBox === 'function') window.refreshMpRoundBox(data);
+                if (!document.getElementById('resultScreen').classList.contains('hidden') && typeof window.renderMultiplayerFinalPodium === 'function') {
+                    window.renderMultiplayerFinalPodium();
+                }
+
+                if (data.status === 'waiting') {
+                    document.getElementById('mpHostControls').classList.toggle('hidden', !isRoomHost);
+                    document.getElementById('mpGuestWaiting').classList.toggle('hidden', isRoomHost);
+                } else if (data.status === 'playing' && (data.matchId || 1) > lastSeenMatchId) {
+                    lastSeenMatchId = data.matchId || 1;
+                    selectedLevel = data.level;
+                    selectedTopicId = data.topicId;
+                    document.getElementById('multiplayerLobbyScreen').classList.add('hidden');
+                    document.getElementById('resultScreen').classList.add('hidden');
+                    document.getElementById('mpLiveBoard').classList.remove('hidden');
+                    window.startMultiplayerBattle(data.questions || []);
+                }
+            }, (err) => {
+                console.error("Room listener error:", err);
+                showMpError("Connection lost. Please try again.");
+            });
+        }
+
+        window.hostStartMatch = async function () {
+            if (!db || !currentRoomCode) return;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wordquest_rooms', currentRoomCode);
+            const topicToUse = (latestRoomData && latestRoomData.topicId) ? latestRoomData.topicId : selectedTopicId;
+            const sharedQuestions = buildQuestionSet(topicToUse, 10);
+            const nextMatchId = ((latestRoomData && latestRoomData.matchId) || 0) + 1;
+
+            const resetUpdates = {
+                status: 'playing',
+                matchId: nextMatchId,
+                questions: sharedQuestions,
+                roundResults: {}
+            };
+            const existingPlayers = (latestRoomData && latestRoomData.players) || {};
+            Object.entries(existingPlayers).forEach(([pid, p]) => {
+                resetUpdates[`players.${pid}`] = { name: p.name || 'Player', score: 0, totalTime: 0 };
+            });
+
+            await updateDoc(roomRef, resetUpdates);
+        };
+
+        window.syncMultiplayerRound = async function (qIndex, score, totalTime, qTime, isCorrect) {
+            if (!db || !currentRoomCode || !currentUserId) return;
+            const name = document.getElementById('playerNameInput').value.trim() || 'Player';
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wordquest_rooms', currentRoomCode);
+            try {
+                await updateDoc(roomRef, {
+                    [`players.${currentUserId}.score`]: score,
+                    [`players.${currentUserId}.totalTime`]: Number(totalTime.toFixed(2)),
+                    [`roundResults.q${qIndex}.${currentUserId}`]: {
+                        name,
+                        time: Number(qTime.toFixed(2)),
+                        correct: isCorrect
+                    }
+                });
+            } catch (e) {
+                console.error("Round sync error:", e);
+            }
+        };
+    </script>
+
+    <script>
+        // ===========================
+        // PROCEDURAL SOUND EFFECTS (Tone.js)
+        // ===========================
+        let soundEnabled = true;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundText').textContent = soundEnabled ? 'Sound' : 'Muted';
+        }
+
+        function playSound(type, streak = 0) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'click') {
+                    const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.05 } }).toDestination();
+                    s.triggerAttackRelease('G5', '32n', now);
+                } else if (type === 'correct') {
+                    const s = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 } }).toDestination();
+                    const notes = streak >= 5 ? ['C5', 'E5', 'G5', 'C6', 'E6'] : streak >= 3 ? ['C5', 'E5', 'G5', 'C6'] : ['E5', 'G5', 'C6'];
+                    notes.forEach((n, i) => s.triggerAttackRelease(n, '16n', now + i * 0.065));
+                } else if (type === 'wrong') {
+                    const s = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.18, sustain: 0, release: 0.15 } }).toDestination();
+                    s.triggerAttackRelease('E4', '16n', now);
+                    s.triggerAttackRelease('C4', '8n', now + 0.1);
+                } else if (type === 'clue') {
+                    const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.1 } }).toDestination();
+                    s.triggerAttackRelease('A4', '16n', now);
+                    s.triggerAttackRelease('D5', '16n', now + 0.08);
+                } else if (type === 'win') {
+                    const s = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' } }).toDestination();
+                    ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, i) => s.triggerAttackRelease(n, '8n', now + i * 0.09));
+                    setTimeout(() => s.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n'), 500);
+                }
+            } catch (e) {}
+        }
+
+        // ===========================
+        // LEVELS, MODES & TOPICS (Singapore MOE English Syllabus)
+        // ===========================
+        const LEVELS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
+        const MODES_LIST = [
+            { id: 'ALL', label: 'All Modes' },
+            { id: 'Blitz', label: '⚡ Blitz' },
+            { id: 'Survival', label: '🔥 Survival' },
+            { id: 'Practice', label: '📚 Practice' },
+            { id: 'Multiplayer', label: '⚔️ Battle' }
+        ];
+        const TOPICS = [
+            // P1
+            { id: 'p1_articles', level: 'P1', name: 'Articles (a, an, the)', icon: '🅰️' },
+            { id: 'p1_plurals', level: 'P1', name: 'Plurals & Pronouns', icon: '👯' },
+            { id: 'p1_sva', level: 'P1', name: 'Subject-Verb Agreement', icon: '🤝' },
+            { id: 'p1_past', level: 'P1', name: 'Simple Past Tense', icon: '⏪', typed: true },
+            { id: 'p1_spell', level: 'P1', name: 'STELLAR Spelling', icon: '✏️', typed: true },
+            // P2
+            { id: 'p2_past', level: 'P2', name: 'Simple Past Tense', icon: '⏪', typed: true },
+            { id: 'p2_prep', level: 'P2', name: 'Prepositions', icon: '📍' },
+            { id: 'p2_sva', level: 'P2', name: 'Subject-Verb Agreement', icon: '🤝' },
+            { id: 'p2_spell', level: 'P2', name: 'STELLAR Spelling', icon: '✏️', typed: true },
+            // P3
+            { id: 'p3_sva', level: 'P3', name: 'Subject-Verb Agreement', icon: '🤝' },
+            { id: 'p3_quant', level: 'P3', name: 'Quantifiers (much/many)', icon: '🧺' },
+            { id: 'p3_past', level: 'P3', name: 'Simple Past Tense', icon: '⏪', typed: true },
+            { id: 'p3_spell', level: 'P3', name: 'STELLAR Spelling', icon: '✏️', typed: true },
+            // P4
+            { id: 'p4_conj', level: 'P4', name: 'Connectors & Conjunctions', icon: '🔗' },
+            { id: 'p4_vocab', level: 'P4', name: 'Vocabulary in Context', icon: '💎' },
+            { id: 'p4_sva', level: 'P4', name: 'Subject-Verb Agreement', icon: '🤝' },
+            { id: 'p4_past', level: 'P4', name: 'Simple Past Tense', icon: '⏪', typed: true },
+            { id: 'p4_spell', level: 'P4', name: 'STELLAR Spelling', icon: '✏️', typed: true },
+            // P5
+            { id: 'p5_synth', level: 'P5', name: 'Synthesis & Transformation', icon: '🧩', typed: true },
+            { id: 'p5_tense', level: 'P5', name: 'Tenses & Conditionals', icon: '⏳' },
+            { id: 'p5_sva', level: 'P5', name: 'Subject-Verb Agreement', icon: '🤝' },
+            { id: 'p5_past', level: 'P5', name: 'Simple Past Tense', icon: '⏪', typed: true },
+            { id: 'p5_participle', level: 'P5', name: 'Past Participles (had + V3)', icon: '🕰️', typed: true },
+            { id: 'p5_spell', level: 'P5', name: 'STELLAR Spelling', icon: '✏️', typed: true },
+            // P6
+            { id: 'p6_edit', level: 'P6', name: 'Editing (Spelling & Grammar)', icon: '🔍' },
+            { id: 'p6_idioms', level: 'P6', name: 'Cloze & Idioms', icon: '🎭' },
+            { id: 'p6_participle', level: 'P6', name: 'Past Tenses (Simple, Cont. & Perfect)', icon: '🕰️', typed: true },
+            { id: 'p6_spell', level: 'P6', name: 'STELLAR Spelling', icon: '✏️', typed: true },
+        ];
+
+        // Rich Question Bank (MOE-aligned, targeting common student pitfalls!)
+        const QUESTION_BANK = {
+            p1_articles: [
+                { q: "Mei Ling ate ___ apple during recess.", opts: ["a", "an", "the", "some"], ans: "an", clue: "Look at the first letter of 'apple' — it starts with a vowel sound (a, e, i, o, u)!" },
+                { q: "Ravi saw ___ unicorn in his storybook.", opts: ["a", "an", "the", "any"], ans: "a", clue: "Say 'unicorn' out loud! It starts with a 'yoo' consonant sound, not an 'uh' sound." },
+                { q: "___ sun rises in the east every morning.", opts: ["A", "An", "The", "Some"], ans: "The", clue: "There is only one sun in our sky, so use the definite article!" },
+                { q: "My father waited for ___ hour at the bus stop.", opts: ["a", "an", "the", "many"], ans: "an", clue: "The 'h' in 'hour' is silent! It starts with an 'ow' vowel sound." },
+                { q: "Tom bought ___ orange pencil case yesterday.", opts: ["a", "an", "the", "two"], ans: "an", clue: "'Orange' begins with a vowel sound (o)." },
+                { q: "We wore ___ uniform to school today.", opts: ["a", "an", "the", "few"], ans: "a", clue: "'Uniform' starts with a 'yoo' consonant sound!" },
+                { q: "She found ___ honest boy who returned her wallet.", opts: ["a", "an", "the", "much"], ans: "an", clue: "The 'h' in 'honest' is silent, so listen to the first vowel sound ('o')." },
+                { q: "Please close ___ door behind you.", opts: ["a", "an", "the", "many"], ans: "the", clue: "Both people know exactly which door is being talked about!" },
+                { q: "A bee is ___ insect with six legs.", opts: ["a", "an", "the", "some"], ans: "an", clue: "'Insect' starts with a vowel sound (i)." },
+                { q: "I saw ___ elephant spraying water at the zoo.", opts: ["a", "an", "the", "any"], ans: "an", clue: "'Elephant' begins with a vowel sound (e)." },
+                { q: "He wants to buy ___ umbrella before it rains.", opts: ["a", "an", "the", "few"], ans: "an", clue: "'Umbrella' begins with a vowel sound (u -> 'uh')." },
+                { q: "There is ___ owl sleeping in the tree.", opts: ["a", "an", "the", "little"], ans: "an", clue: "'Owl' begins with a vowel sound (o)." }
+            ],
+            p1_plurals: [
+                { q: "There are five ___ running across the field.", opts: ["child", "childs", "children", "childrens"], ans: "children", clue: "This is an irregular plural! You do NOT add -s to 'child'." },
+                { q: "Siti brushed her ___ before going to bed.", opts: ["tooth", "tooths", "teeth", "teeths"], ans: "teeth", clue: "One tooth, many ___ (change 'oo' to 'ee')." },
+                { q: "The farmer counted ten ___ on the hill.", opts: ["sheep", "sheeps", "sheepes", "sheepies"], ans: "sheep", clue: "Some animal nouns stay the exact same in singular and plural!" },
+                { q: "My brother and I went to the park. ___ had fun!", opts: ["He", "She", "We", "They"], ans: "We", clue: "When you include yourself ('and I'), use this pronoun." },
+                { q: "The two ___ climbed onto the kitchen shelf.", opts: ["mouse", "mouses", "mice", "mices"], ans: "mice", clue: "Irregular plural alert! One mouse, two ___." },
+                { q: "Grandma peeled three ___ for the fruit salad.", opts: ["mango", "mangos", "mangoes", "mangoss"], ans: "mangoes", clue: "Most nouns ending in -o take '-es' in the plural." },
+                { q: "I saw four ___ swimming in the pond.", opts: ["goose", "gooses", "geese", "geeses"], ans: "geese", clue: "Just like 'tooth → teeth', change the 'oo' to 'ee'!" },
+                { q: "Mother gave the book to ___ because I helped her.", opts: ["I", "me", "my", "mine"], ans: "me", clue: "After a preposition like 'to', use an object pronoun." },
+                { q: "The yellow ___ are parked outside the gate.", opts: ["bus", "buss", "buses", "busies"], ans: "buses", clue: "Words ending in -s take '-es' to make them plural." },
+                { q: "A flock of ___ flew across the lake.", opts: ["duck", "ducks", "duckes", "duckies"], ans: "ducks", clue: "Most regular nouns just add '-s'." },
+                { q: "The baker put the loaves on two wooden ___.", opts: ["shelf", "shelfs", "shelves", "shelfes"], ans: "shelves", clue: "For nouns ending in -f, change 'f' to 'v' and add '-es'!" },
+                { q: "Look at those red ___ on the picnic mat.", opts: ["leaf", "leafs", "leaves", "leave"], ans: "leaves", clue: "Change the '-f' to '-ves' for the plural form." }
+            ],
+            p1_sva: [
+                { q: "Every morning, Ali ___ his teeth before breakfast.", opts: ["brush", "brushes", "brushed", "brushing"], ans: "brushes", clue: "'Every morning' shows PRESENT tense. 'Ali' is singular (1 boy), so add -es!" },
+                { q: "The cat ___ milk every day.", opts: ["drink", "drinks", "drank", "drinking"], ans: "drinks", clue: "'Every day' means PRESENT tense. One cat takes a verb ending in -s." },
+                { q: "Two boys ___ in the pool now.", opts: ["is", "are", "was", "were"], ans: "are", clue: "'Now' means PRESENT tense. 'Two boys' is plural, so use 'are'." },
+                { q: "My mother ___ dinner for us every evening.", opts: ["cook", "cooks", "cooked", "cooking"], ans: "cooks", clue: "'Every evening' is PRESENT tense. 'My mother' is singular (1 person)." },
+                { q: "The birds ___ loudly every morning.", opts: ["sing", "sings", "sang", "singing"], ans: "sing", clue: "'Every morning' is PRESENT tense. 'Birds' is plural, so NO -s on the verb!" },
+                { q: "Look! Mei Ling ___ a red ribbon today.", opts: ["wear", "wears", "wore", "wearing"], ans: "wears", clue: "'Look!' and 'today' show PRESENT tense. One girl takes -s." },
+                { q: "We ___ happy to see our teacher today.", opts: ["is", "are", "was", "am"], ans: "are", clue: "'Today' is PRESENT tense. 'We' is plural, so use 'are'!" },
+                { q: "I ___ a big apple in my bag right now.", opts: ["has", "have", "had", "having"], ans: "have", clue: "'Right now' is PRESENT tense. With 'I', always use 'have'!" },
+                { q: "Yesterday, the puppy ___ under the bed.", opts: ["is", "are", "was", "were"], ans: "was", clue: "'Yesterday' shows PAST tense! One puppy takes 'was'." },
+                { q: "Last night, the stars ___ very bright.", opts: ["is", "are", "was", "were"], ans: "were", clue: "'Last night' shows PAST tense! 'Stars' is plural, so use 'were'." }
+            ],
+            p1_past: [
+                { q: "Yesterday, Tom ___ to the park with his dad. (walk)", opts: ["walk", "walks", "walked", "walking"], ans: "walked", clue: "'Yesterday' tells you it is PAST tense. Add -ed to 'walk'!" },
+                { q: "Last night, I ___ a bowl of noodles. (eat)", opts: ["eat", "eats", "ate", "eating"], ans: "ate", clue: "'Last night' is PAST tense. 'Eat' is irregular (say it: I ___)." },
+                { q: "Mei Ling ___ her room this morning. (clean)", opts: ["clean", "cleans", "cleaned", "cleaning"], ans: "cleaned", clue: "'This morning' means it already happened (PAST tense). Add -ed!" },
+                { q: "The dog ___ at the postman an hour ago. (bark)", opts: ["bark", "barks", "barked", "barking"], ans: "barked", clue: "'An hour ago' means PAST tense. Add -ed to 'bark'." },
+                { q: "We ___ at the funny clown yesterday. (laugh)", opts: ["laugh", "laughs", "laughed", "laughing"], ans: "laughed", clue: "'Yesterday' is PAST tense! Regular verb 'laugh' takes -ed." },
+                { q: "Last Sunday, Ben ___ a picture of a lion. (draw)", opts: ["draw", "draws", "drew", "drawing"], ans: "drew", clue: "'Last Sunday' is PAST tense. 'Draw' changes to 'drew'!" },
+                { q: "Mother ___ the door just now. (open)", opts: ["open", "opens", "opened", "opening"], ans: "opened", clue: "'Just now' shows PAST tense. Add -ed to 'open'." },
+                { q: "Yesterday evening, the girl ___ very early. (sleep)", opts: ["sleep", "sleeps", "slept", "sleeping"], ans: "slept", clue: "'Yesterday evening' is PAST tense. Irregular verb: sleep → ___." },
+                { q: "Two days ago, Sam ___ his favourite toy. (lose)", opts: ["lose", "loses", "lost", "losing"], ans: "lost", clue: "'Two days ago' is PAST tense. 'Lose' changes to 'lost'." },
+                { q: "Earlier, the baby ___ loudly. (cry)", opts: ["cry", "cries", "cried", "crying"], ans: "cried", clue: "'Earlier' is PAST tense. Change 'y' to 'i' and add -ed!" }
+            ],
+            p2_past: [
+                { q: "Yesterday, Amir ___ to the library with his sister. (go)", opts: ["go", "goes", "went", "going"], ans: "went", clue: "'Yesterday' tells us it happened in the past. 'Go' is an irregular verb!" },
+                { q: "We ___ a delicious cake for Mother's Day last Sunday. (buy)", opts: ["buy", "buys", "buyed", "bought"], ans: "bought", clue: "The past tense of 'buy' is NOT 'buyed'." },
+                { q: "The baby ___ loudly when she dropped her toy. (cry)", opts: ["cry", "crys", "cried", "cryed"], ans: "cried", clue: "When a verb ends in consonant + y, change 'y' to 'i' and add '-ed'!" },
+                { q: "My uncle ___ me how to ride a bicycle last year. (teach)", opts: ["teach", "teached", "taught", "teaching"], ans: "taught", clue: "'Teach' is irregular! It rhymes with 'caught'." },
+                { q: "She ___ her keys on the dining table this morning. (leave)", opts: ["leave", "leaved", "left", "leaving"], ans: "left", clue: "Irregular past tense of 'leave' starts with 'l' and ends with 't'." },
+                { q: "The boy ___ the ball over the tall fence. (throw)", opts: ["throw", "throwed", "threw", "thrown"], ans: "threw", clue: "One word: rhymes with 'grew' and 'flew'!" },
+                { q: "Last night, I ___ a bright shooting star. (see)", opts: ["see", "seed", "saw", "seen"], ans: "saw", clue: "Simple past tense of 'see' (no helping verb like 'have'!)." },
+                { q: "The frogs ___ into the cool pond. (hop)", opts: ["hop", "hoped", "hopped", "hopping"], ans: "hopped", clue: "Short vowel + single consonant ('hop') → double the 'p' before '-ed'!" },
+                { q: "He ___ his homework before watching television. (do)", opts: ["do", "does", "did", "done"], ans: "did", clue: "Use the simple past tense of 'do' (no 'has/have')." },
+                { q: "We ___ our classmates at the canteen earlier. (meet)", opts: ["meet", "meeted", "met", "meeting"], ans: "met", clue: "Drop one 'e' to form the past tense of 'meet'!" },
+                { q: "The bird ___ away when the cat walked near. (fly)", opts: ["fly", "flied", "flew", "flown"], ans: "flew", clue: "Irregular verb: fly → ___ (rhymes with 'blue')." },
+                { q: "Sam ___ his favourite storybook to school yesterday. (bring)", opts: ["bring", "bringed", "brought", "brang"], ans: "brought", clue: "It rhymes with 'thought' and 'bought'!" }
+            ],
+            p2_prep: [
+                { q: "My birthday is ___ the 15th of August.", opts: ["in", "on", "at", "by"], ans: "on", clue: "Use 'on' for specific dates and days of the week!" },
+                { q: "The school bell rings ___ seven thirty every morning.", opts: ["in", "on", "at", "to"], ans: "at", clue: "Use 'at' for exact clock times." },
+                { q: "The kitten hid ___ the sofa during the thunderstorm.", opts: ["under", "over", "between", "through"], ans: "under", clue: "Where would a scared kitten hide to feel safe below a sofa?" },
+                { q: "We usually go swimming ___ the afternoon.", opts: ["in", "on", "at", "for"], ans: "in", clue: "Use 'in' for parts of the day (morning, afternoon, evening) and months!" },
+                { q: "Ravi stood ___ Ben and Priya in the queue.", opts: ["among", "between", "under", "into"], ans: "between", clue: "Use 'between' when there are exactly two people or things." },
+                { q: "The frog jumped ___ the pond with a big splash.", opts: ["in", "on", "into", "under"], ans: "into", clue: "It shows movement from outside to inside!" },
+                { q: "Mother placed the vase ___ the middle of the table.", opts: ["in", "on", "at", "by"], ans: "in", clue: "The fixed phrase is '___ the middle of'." },
+                { q: "Please hang your wet towel ___ the hook.", opts: ["in", "on", "at", "from"], ans: "on", clue: "Something resting on the surface or tip of a hook uses 'on'." },
+                { q: "Our family travels to Malaysia ___ December.", opts: ["in", "on", "at", "by"], ans: "in", clue: "Use 'in' for months and years." },
+                { q: "The children walked ___ the dark tunnel carefully.", opts: ["through", "on", "at", "above"], ans: "through", clue: "Going in one end and coming out the other!" },
+                { q: "He leaned the ladder ___ the brick wall.", opts: ["against", "between", "under", "over"], ans: "against", clue: "Touching and supported by a surface uses 'against'." },
+                { q: "Don't forget to wish your friends ___ Friday!", opts: ["in", "on", "at", "to"], ans: "on", clue: "Days of the week always take 'on'." }
+            ],
+            p2_sva: [
+                { q: "Every Saturday, my brother ___ football with his friends.", opts: ["play", "plays", "played", "playing"], ans: "plays", clue: "'Every Saturday' is PRESENT tense (habit). 'My brother' is singular, so add -s!" },
+                { q: "The children ___ in the library every afternoon.", opts: ["read", "reads", "reading", "is reading"], ans: "read", clue: "'Every afternoon' is PRESENT tense. 'Children' is plural, so NO -s!" },
+                { q: "Yesterday, there ___ a big spider on the wall.", opts: ["is", "are", "was", "were"], ans: "was", clue: "'Yesterday' is PAST tense. 'A big spider' is singular → 'was'." },
+                { q: "Last week, the kittens ___ playing with yarn.", opts: ["is", "are", "was", "were"], ans: "were", clue: "'Last week' is PAST tense. 'Kittens' is plural → 'were'." },
+                { q: "She always ___ her homework before dinner.", opts: ["finish", "finishes", "finished", "finishing"], ans: "finishes", clue: "'Always' shows PRESENT tense. Verbs ending in -sh take -es for singular subjects!" },
+                { q: "Both Ben and Ravi ___ to school together every day.", opts: ["walk", "walks", "walked", "walking"], ans: "walk", clue: "'Every day' is PRESENT tense. 'Both Ben and Ravi' is plural (2 boys)." },
+                { q: "My aunt ___ a bakery near our house now.", opts: ["own", "owns", "owned", "owning"], ans: "owns", clue: "'Now' is PRESENT tense. 'My aunt' is singular (1 person)." },
+                { q: "Last night, nobody ___ in the hall.", opts: ["is", "are", "was", "were"], ans: "was", clue: "'Last night' is PAST tense. 'Nobody' is always singular!" },
+                { q: "This bus ___ at the market every morning.", opts: ["stop", "stops", "stopped", "stopping"], ans: "stops", clue: "'Every morning' is PRESENT tense. 'This bus' is singular." },
+                { q: "The flowers in the vase ___ very fresh today.", opts: ["look", "looks", "looked", "looking"], ans: "look", clue: "'Today' is PRESENT tense. The main subject is 'flowers' (plural)!" }
+            ],
+            p3_sva: [
+                { q: "Neither Ali nor his brothers ___ going to the carnival today.", opts: ["is", "are", "was", "has"], ans: "are", clue: "'Today' is PRESENT tense. With 'neither...nor', match the verb to the closer noun ('brothers' = plural!)." },
+                { q: "Everyone in the class ___ excited about the excursion today.", opts: ["is", "are", "were", "have"], ans: "is", clue: "'Today' is PRESENT tense. 'Everyone', 'everybody', and 'each' are ALWAYS singular!" },
+                { q: "Yesterday, a bouquet of fresh roses ___ placed on the counter.", opts: ["was", "were", "is", "are"], ans: "was", clue: "'Yesterday' is PAST tense. The true subject is 'a bouquet' (singular), NOT 'roses'!" },
+                { q: "Every term, each of the students ___ to submit the form.", opts: ["has", "have", "are", "were"], ans: "has", clue: "'Every term' is PRESENT tense. 'Each' is always singular, even before 'of the students'." },
+                { q: "The pair of scissors ___ on my desk just now.", opts: ["was", "were", "is", "are"], ans: "was", clue: "'Just now' is PAST tense. 'A pair of...' is singular!" },
+                { q: "Right now, either the twins or Sarah ___ responsible for the mess.", opts: ["is", "are", "were", "have"], ans: "is", clue: "'Right now' is PRESENT tense. Match the closer subject ('Sarah' = singular)." },
+                { q: "My best friend, together with her cousins, ___ visiting us tomorrow.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'Tomorrow' points to present continuous ('is visiting'). Ignore the phrase between commas!" },
+                { q: "Nowadays, Mathematics ___ my favourite subject in school.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'Nowadays' is PRESENT tense. School subjects ending in -s are singular!" },
+                { q: "Earlier, none of the water in the jug ___ spilled.", opts: ["was", "were", "is", "are"], ans: "was", clue: "'Earlier' is PAST tense. 'Water' is uncountable, so treat it as singular!" },
+                { q: "Right now, the police ___ looking for the missing bicycle.", opts: ["is", "are", "was", "has"], ans: "are", clue: "'Right now' is PRESENT tense. 'Police' is always treated as plural!" },
+                { q: "Running every morning ___ you stay healthy and fit.", opts: ["help", "helps", "helping", "helped"], ans: "helps", clue: "'Every morning' is PRESENT tense. A gerund phrase ('Running...') is always singular." },
+                { q: "Bread and butter ___ a simple breakfast for many people today.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'Today' is PRESENT tense. When two items form one single dish, use a singular verb!" }
+            ],
+            p3_quant: [
+                { q: "There is very ___ milk left in the carton.", opts: ["few", "little", "many", "several"], ans: "little", clue: "'Milk' is uncountable! Use 'little' (not 'few')." },
+                { q: "How ___ books did you borrow from the library?", opts: ["much", "many", "little", "any"], ans: "many", clue: "'Books' are countable (you can count 1, 2, 3 books)." },
+                { q: "We only have a ___ minutes before the show begins!", opts: ["little", "few", "much", "less"], ans: "few", clue: "'Minutes' are countable, so use 'a few'." },
+                { q: "Do you have ___ sugar I could borrow for my tea?", opts: ["many", "few", "any", "several"], ans: "any", clue: "In questions about uncountable nouns, 'any' is the natural choice." },
+                { q: "There isn't ___ traffic on the road this early.", opts: ["many", "much", "few", "several"], ans: "much", clue: "'Traffic' is uncountable (you can't say 'three traffics'!)." },
+                { q: "She added ___ salt to the soup to make it tastier.", opts: ["a few", "many", "a little", "several"], ans: "a little", clue: "'Salt' is uncountable! Choose the uncountable quantifier." },
+                { q: "___ people attended the charity concert last night.", opts: ["Much", "Little", "Many", "A little"], ans: "Many", clue: "'People' is a plural countable noun." },
+                { q: "Can I have ___ more orange juice, please?", opts: ["few", "many", "some", "several"], ans: "some", clue: "In polite requests and offers, use 'some'!" },
+                { q: "Mr Tan gave us ___ helpful advice before the test.", opts: ["many", "a few", "some", "several"], ans: "some", clue: "'Advice' is uncountable in English — never say 'an advice' or 'many advices'!" },
+                { q: "He made ___ mistakes in his spelling test and scored 10/10.", opts: ["little", "few", "much", "less"], ans: "few", clue: "'Mistakes' are countable! 'Few' means almost none." }
+            ],
+            p4_conj: [
+                { q: "___ it was raining heavily, the football match continued.", opts: ["Because", "Although", "So", "Unless"], ans: "Although", clue: "The two halves show a contrast (rain vs. still playing)!" },
+                { q: "You will miss the bus ___ you hurry up right now.", opts: ["if", "unless", "until", "because"], ans: "unless", clue: "'Unless' means 'if not'!" },
+                { q: "She studied hard for the exam; ___, she topped the class.", opts: ["however", "therefore", "although", "unless"], ans: "therefore", clue: "The second sentence is the RESULT of the first." },
+                { q: "We stayed indoors ___ the haze got worse.", opts: ["although", "until", "since", "unless"], ans: "since", clue: "'Since' can mean 'because' here — giving the reason." },
+                { q: "He wanted to buy the robot, ___ he did not have enough money.", opts: ["so", "yet", "for", "and"], ans: "yet", clue: "'Yet' works like 'but' to show a surprising contrast." },
+                { q: "___ being tired, the hikers reached the summit before sunset.", opts: ["Although", "Despite", "Because", "Unless"], ans: "Despite", clue: "Look at the word right after the blank: 'being' (a gerund/noun phrase), NOT a full clause!" },
+                { q: "Wait here ___ I return from the bookshop.", opts: ["unless", "until", "since", "although"], ans: "until", clue: "Shows stopping only when a future event happens." },
+                { q: "Not only did she win the race, ___ she also broke the record!", opts: ["and", "but", "so", "or"], ans: "but", clue: "Remember the pair: 'Not only..., ___ also...'!" },
+                { q: "Take an umbrella with you ___ it rains later.", opts: ["in case", "although", "unless", "however"], ans: "in case", clue: "We do something now to be prepared for a possible future event." },
+                { q: "I like both swimming ___ cycling on weekends.", opts: ["or", "and", "nor", "but"], ans: "and", clue: "Remember the pair: 'both ... ___ ...'!" }
+            ],
+            p4_vocab: [
+                { q: "The firemen were praised for their ___ rescue of the trapped puppy.", opts: ["timid", "valiant", "clumsy", "boastful"], ans: "valiant", clue: "Firemen rescuing a puppy shows great courage and bravery!" },
+                { q: "After running the marathon, Daniel was ___ and drank two bottles of water.", opts: ["famished", "parched", "furious", "elated"], ans: "parched", clue: "Drinking two bottles of water tells you he was extremely thirsty!" },
+                { q: "The glass vase is very ___, so please handle it gently.", opts: ["sturdy", "fragile", "elastic", "opaque"], ans: "fragile", clue: "Something that breaks easily needs gentle handling." },
+                { q: "She felt ___ when her painting won first prize in the competition.", opts: ["miserable", "elated", "anxious", "reluctant"], ans: "elated", clue: "Winning first prize makes you extremely happy!" },
+                { q: "The detective examined the footprints ___ to find any clues.", opts: ["carelessly", "meticulously", "angrily", "hastily"], ans: "meticulously", clue: "Detectives look very carefully at every single tiny detail." },
+                { q: "Because of the ___ noise from the construction, we could not hear the teacher.", opts: ["faint", "deafening", "soothing", "gentle"], ans: "deafening", clue: "The noise was so loud it made hearing impossible!" },
+                { q: "The ___ fox tricked the crow into dropping its piece of cheese.", opts: ["gullible", "cunning", "honest", "clumsy"], ans: "cunning", clue: "A character who tricks others is clever in a sneaky way." },
+                { q: "He gave a ___ excuse for being late, so nobody believed him.", opts: ["convincing", "feeble", "brilliant", "logical"], ans: "feeble", clue: "If nobody believed it, the excuse was weak!" },
+                { q: "The charity received a ___ donation from the kind businessman.", opts: ["stingy", "generous", "paltry", "meagre"], ans: "generous", clue: "A 'kind' businessman gives a large, willing gift." },
+                { q: "Please ___ your voice when walking past the sleeping baby.", opts: ["raise", "lower", "echo", "shout"], ans: "lower", clue: "You want to speak more softly so you don't wake the baby." }
+            ],
+            p4_sva: [
+                { q: "Every evening, neither the coach nor the player ___ the hall early.", opts: ["leave", "leaves", "left", "leaving"], ans: "leaves", clue: "'Every evening' is PRESENT tense. With 'neither...nor', match the closer subject ('the player' = singular!)." },
+                { q: "Last night, a flock of seagulls ___ over the beach.", opts: ["is flying", "are flying", "was flying", "were flying"], ans: "was flying", clue: "'Last night' is PAST tense. Collective noun 'a flock' is singular → 'was flying'." },
+                { q: "Right now, the box of colourful marbles ___ on the top shelf.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'Right now' is PRESENT tense. Ignore 'of colourful marbles' — the subject is 'the box' (singular)!" },
+                { q: "Yesterday, one of the bicycles ___ a flat tyre.", opts: ["has", "have", "had", "is having"], ans: "had", clue: "'Yesterday' is PAST tense. Use 'had' for past possession!" },
+                { q: "Every year, our school, as well as two others, ___ in the festival.", opts: ["participate", "participates", "participated", "participating"], ans: "participates", clue: "'Every year' is PRESENT tense. Ignore 'as well as...' — 'our school' is singular." },
+                { q: "The news about the charity drive ___ inspiring to everyone today.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'Today' is PRESENT tense. 'News' looks plural but is ALWAYS singular!" },
+                { q: "Two hours ago, all the biscuits in the tin ___ eaten.", opts: ["is", "are", "was", "were"], ans: "were", clue: "'Two hours ago' is PAST tense. 'Biscuits' is plural and countable → 'were'." },
+                { q: "At the moment, fifty dollars ___ enough to buy the ticket.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'At the moment' is PRESENT tense. Sums of money are treated as a single amount (singular)!" },
+                { q: "Last Friday, either Maya or her sisters ___ the class trophy.", opts: ["hold", "holds", "held", "holding"], ans: "held", clue: "'Last Friday' is PAST tense! In the past tense, 'held' works for both singular and plural." },
+                { q: "Every morning, there ___ several sparrows chirping outside my window.", opts: ["is", "are", "was", "were"], ans: "are", clue: "'Every morning' is PRESENT tense. Look after the blank: 'several sparrows' is plural!" }
+            ],
+            p5_synth: [
+                { q: "Combine using 'prefer': I like reading. I like watching TV less.", opts: ["I prefer reading to watching TV.", "I prefer reading than watching TV.", "I prefer to read than watch TV.", "I prefer watching TV to reading."], ans: "I prefer reading to watching TV.", clue: "Golden MOE rule: 'prefer A TO B' (never 'prefer A than B'!)" },
+                { q: "Combine using 'despite': It was raining. They played soccer.", opts: ["Despite it was raining, they played soccer.", "Despite of the rain, they played soccer.", "Despite the rain, they played soccer.", "Despite raining, they played soccer."], ans: "Despite the rain, they played soccer.", clue: "Never say 'despite of'! Follow 'despite' directly with a noun phrase ('the rain')." },
+                { q: "Rewrite in reported speech: \"I am tired,\" said Maya.", opts: ["Maya said that she is tired.", "Maya said that she was tired.", "Maya said that I was tired.", "Maya said she tired."], ans: "Maya said that she was tired.", clue: "Change the pronoun ('I' → 'she') AND shift the tense back ('am' → 'was')!" },
+                { q: "Combine using 'neither...nor': Sam didn't go. Ben didn't go.", opts: ["Neither Sam nor Ben didn't go.", "Neither Sam nor Ben went.", "Neither Sam or Ben went.", "Neither Sam nor Ben go."], ans: "Neither Sam nor Ben went.", clue: "'Neither...nor' is already negative, so use a positive past-tense verb ('went')!" },
+                { q: "Combine using 'whose': That is the girl. Her bicycle was stolen.", opts: ["That is the girl who's bicycle was stolen.", "That is the girl whose bicycle was stolen.", "That is the girl which bicycle was stolen.", "That is the girl whom bicycle was stolen."], ans: "That is the girl whose bicycle was stolen.", clue: "'Whose' shows possession ('her bicycle'). 'Who's' means 'who is'!" },
+                { q: "Combine using 'unless': If you don't practise, you won't improve.", opts: ["Unless you don't practise, you won't improve.", "Unless you practise, you won't improve.", "Unless you practise, you will improve.", "Unless you will practise, you improve."], ans: "Unless you practise, you won't improve.", clue: "'Unless' already means 'if not' — don't put a double negative!" },
+                { q: "Combine using 'so...that': The box was very heavy. I could not lift it.", opts: ["The box was so heavy that I could not lift it.", "The box was so heavy that I cannot lift it.", "The box was so heavy to lift it.", "The box was very heavy that I could not lift it."], ans: "The box was so heavy that I could not lift it.", clue: "Pattern: 'so + adjective + that + clause' (keep the past tense 'could'!)" },
+                { q: "Rewrite in passive voice: The chef baked the chocolate cake.", opts: ["The chocolate cake is baked by the chef.", "The chocolate cake was baked by the chef.", "The chocolate cake baked by the chef.", "The chef was baked by the chocolate cake."], ans: "The chocolate cake was baked by the chef.", clue: "Since 'baked' is past tense, use 'was + past participle'!" }
+            ],
+            p5_tense: [
+                { q: "By the time we reached the cinema, the movie ___ already started.", opts: ["has", "have", "had", "was"], ans: "had", clue: "Two past actions: the earlier action uses the PAST PERFECT ('had + past participle')." },
+                { q: "If I ___ a bird, I would fly around the world.", opts: ["am", "was", "were", "be"], ans: "were", clue: "For imaginary wishes/conditionals, English uses 'If I were...'!" },
+                { q: "She ___ in Singapore since she was five years old.", opts: ["lives", "lived", "has lived", "is living"], ans: "has lived", clue: "'Since' signals an action that started in the past and continues NOW (present perfect!)." },
+                { q: "While I ___ dinner, the lights suddenly went out.", opts: ["cooked", "was cooking", "am cooking", "cook"], ans: "was cooking", clue: "An ongoing past action interrupted by a shorter past action uses 'was/were + -ing'!" },
+                { q: "You wouldn't have missed the train if you ___ earlier.", opts: ["left", "leave", "had left", "have left"], ans: "had left", clue: "Third conditional pattern: 'would have + V3' pairs with 'if + had + V3'!" },
+                { q: "Look at those dark clouds! It ___ to rain soon.", opts: ["is going", "goes", "went", "was going"], ans: "is going", clue: "Use 'is going to' for predictions based on evidence you see right now." },
+                { q: "We ___ our project by next Tuesday.", opts: ["complete", "completed", "will have completed", "have completed"], ans: "will have completed", clue: "'By next Tuesday' signals the future perfect tense!" },
+                { q: "Hardly had I stepped out ___ it started pouring.", opts: ["than", "when", "then", "while"], ans: "when", clue: "Remember the classic pair: 'Hardly had ... WHEN ...'!" }
+            ],
+            p5_sva: [
+                { q: "Currently, the committee ___ divided in its opinion on the new rule.", opts: ["is", "are", "was", "were"], ans: "are", clue: "'Currently' is PRESENT tense. The members are acting separately ('divided'), so use a plural verb!" },
+                { q: "Every month, each of the participants ___ a certificate of effort.", opts: ["receive", "receives", "received", "receiving"], ans: "receives", clue: "'Every month' is PRESENT tense. 'Each' is ALWAYS singular!" },
+                { q: "Last Tuesday, the quality of the apples ___ poorer than usual.", opts: ["is", "are", "was", "were"], ans: "was", clue: "'Last Tuesday' is PAST tense. The subject is 'the quality' (singular), NOT 'apples'!" },
+                { q: "At present, ten kilometres ___ a long distance to jog before breakfast.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'At present' is PRESENT tense. Distances and measurements are treated as singular!" },
+                { q: "Yesterday, neither the captain nor his teammates ___ aware of the delay.", opts: ["is", "are", "was", "were"], ans: "were", clue: "'Yesterday' is PAST tense. Match the closer subject ('his teammates' = plural → 'were')." },
+                { q: "Nowadays, swimming and cycling ___ popular ways to stay fit.", opts: ["is", "are", "was", "were"], ans: "are", clue: "'Nowadays' is PRESENT tense. Two activities joined by 'and' form a plural subject!" },
+                { q: "All week, the series of workshops ___ well attended by students.", opts: ["has been", "have been", "are", "were"], ans: "has been", clue: "'All week' signals present perfect. 'A series of...' is singular!" },
+                { q: "Last year, a large number of books ___ donated to the library.", opts: ["is", "are", "was", "were"], ans: "were", clue: "'Last year' is PAST tense. 'A number of' takes a PLURAL verb ('the number of' takes singular)!" },
+                { q: "Today, the number of visitors at the museum ___ higher than expected.", opts: ["is", "are", "was", "were"], ans: "is", clue: "'Today' is PRESENT tense. 'The number of' ALWAYS takes a singular verb!" },
+                { q: "Every Friday, the teacher, along with her pupils, ___ the garden.", opts: ["tend", "tends", "tended", "tending"], ans: "tends", clue: "'Every Friday' is PRESENT tense. Ignore 'along with...' — match 'the teacher' (singular)." }
+            ],
+            p6_edit: [
+                { q: "Find the spelling error & fix it: \"The principal gave an ___ speech.\"", opts: ["encourageing", "encouraging", "encuraging", "encorageing"], ans: "encouraging", clue: "Drop the silent 'e' at the end of 'encourage' before adding '-ing'!" },
+                { q: "Choose the correct spelling of this commonly misspelt PSLE word:", opts: ["accomodation", "acommodation", "accommodation", "accommadation"], ans: "accommodation", clue: "Think: two 'c's (cots) and two 'm's (mattresses)!" },
+                { q: "Choose the correct spelling:", opts: ["embarassed", "embarrased", "embarrassed", "emberrassed"], ans: "embarrassed", clue: "Double 'r' AND double 's'!" },
+                { q: "Choose the correct spelling:", opts: ["seperate", "separate", "seperete", "saparate"], ans: "separate", clue: "There is 'a rat' inside 'sep-A-RAT-e'!" },
+                { q: "Spot the grammar fix: \"He look forward to ___ you again.\"", opts: ["meet", "met", "meeting", "meets"], ans: "meeting", clue: "After 'look forward to', ALWAYS use the -ing gerund form!" },
+                { q: "Choose the correct spelling:", opts: ["neccessary", "necesary", "necessary", "necessery"], ans: "necessary", clue: "A shirt has 1 Collar ('c') and 2 Sleeves ('s') → ne-C-e-SS-ary!" },
+                { q: "Choose the correct spelling:", opts: ["definitly", "definitely", "definately", "definetely"], ans: "definitely", clue: "Think of the word 'finite' inside 'de-FINITE-ly'!" },
+                { q: "Spot the grammar fix: \"There are ___ students in the hall today.\"", opts: ["less", "fewer", "little", "much"], ans: "fewer", clue: "'Students' are countable — use 'fewer', never 'less'!" },
+                { q: "Choose the correct spelling:", opts: ["occured", "occurred", "ocured", "occurrred"], ans: "occurred", clue: "Double the 'r' when adding '-ed' to 'occur'!" },
+                { q: "Spot the grammar fix: \"Each of the boys ___ given a medal.\"", opts: ["were", "was", "are", "have"], ans: "was", clue: "'Each' is singular, even before 'of the boys'!" }
+            ],
+            p6_idioms: [
+                { q: "The new game was a ___; I finished it in five minutes!", opts: ["piece of cake", "cup of tea", "cold shoulder", "tall order"], ans: "piece of cake", clue: "Something that is super easy to do!" },
+                { q: "Jason was ___ when he accidentally revealed the surprise party.", opts: ["breaking a leg", "spilling the beans", "hitting the sack", "barking up the wrong tree"], ans: "spilling the beans", clue: "This idiom means giving away a secret!" },
+                { q: "After studying until midnight, Priya decided to ___.", opts: ["hit the sack", "bite the bullet", "let the cat out", "burn the bridge"], ans: "hit the sack", clue: "A playful way to say 'go to sleep'." },
+                { q: "The twins don't always ___, but they still care for each other.", opts: ["see eye to eye", "feel under the weather", "cost an arm and a leg", "pull a leg"], ans: "see eye to eye", clue: "To agree completely with someone's opinion." },
+                { q: "We only go to that fancy restaurant ___ because it is so expensive.", opts: ["once in a blue moon", "in the nick of time", "on cloud nine", "at the drop of a hat"], ans: "once in a blue moon", clue: "Means 'very rarely'!" },
+                { q: "The firefighters arrived ___ to save the kittens.", opts: ["in the nick of time", "once in a blue moon", "out of the blue", "under the weather"], ans: "in the nick of time", clue: "Just before it was too late!" },
+                { q: "She was ___ after scoring AL1 for all four subjects!", opts: ["feeling blue", "on cloud nine", "in hot water", "under the weather"], ans: "on cloud nine", clue: "Means feeling extremely happy and proud!" },
+                { q: "Kai didn't go to school today because he was feeling ___.", opts: ["under the weather", "over the moon", "on the ball", "in the same boat"], ans: "under the weather", clue: "Means feeling slightly sick or unwell." },
+                { q: "The coach told the nervous singer to '___' before going on stage.", opts: ["break a leg", "spill the beans", "hit the road", "call it a day"], ans: "break a leg", clue: "Surprisingly, this means 'good luck!' in theatre!" },
+                { q: "He was ___ after accidentally breaking the classroom window.", opts: ["in hot water", "on cloud nine", "a piece of cake", "on the fence"], ans: "in hot water", clue: "Means being in big trouble!" }
+            ],
+            // P3–P5 Simple Past Tense (Typed)
+            p3_past: [
+                { q: "Yesterday, the fisherman ___ a huge salmon in the river. (catch)", ans: "caught", clue: "Irregular verb! Rhymes with 'taught' and 'bought'." },
+                { q: "Last night, my sister ___ a beautiful song on stage. (sing)", ans: "sang", clue: "Simple past of 'sing': change the 'i' to 'a'!" },
+                { q: "Two hours ago, the puppy ___ a deep hole in the garden. (dig)", ans: "dug", clue: "Irregular verb: dig → d_g." },
+                { q: "Earlier, the glass jar ___ onto the tiled floor. (fall)", ans: "fell", clue: "Simple past of 'fall': change 'a' to 'e'!" },
+                { q: "Last week, Mr Lim ___ our class how to fold origami. (teach)", ans: "taught", clue: "Irregular verb ending in -aught!" },
+                { q: "This morning, the boys ___ across the pool quickly. (swim)", ans: "swam", clue: "Simple past of 'swim': change 'i' to 'a'!" },
+                { q: "Yesterday, she ___ her favourite mug by accident. (break)", ans: "broke", clue: "Irregular verb: break → br_ke." },
+                { q: "Last Friday, Father ___ me to the Science Centre. (drive)", ans: "drove", clue: "Irregular verb: drive → dr_ve." },
+                { q: "Just now, the kitten ___ all the milk in its bowl. (drink)", ans: "drank", clue: "Simple past of 'drink': change 'i' to 'a'!" },
+                { q: "An hour ago, Ravi ___ his pencil behind the sofa. (find)", ans: "found", clue: "Irregular verb: find → f_und." }
+            ],
+            p4_past: [
+                { q: "Last Saturday, the scouts ___ a sturdy tent in the field. (build)", ans: "built", clue: "Change the final 'd' in 'build' to a 't'!" },
+                { q: "Yesterday, the magician ___ a coin from behind my ear. (hide)", ans: "hid", clue: "Drop the silent 'e' at the end of 'hide'!" },
+                { q: "Earlier, Mei Ling ___ a polite letter to her principal. (write)", ans: "wrote", clue: "Simple past of 'write': wr_te." },
+                { q: "Last night, the thief ___ the bicycle from the rack. (steal)", ans: "stole", clue: "Irregular verb: steal → st_le." }
+            ],
+            p5_participle: [
+                { q: "By the time we arrived at the hall, the concert ___ already ___. (begin)", ans: "had begun", clue: "Past perfect for the earlier action: 'had' + past participle of 'begin' (begin → began → begun)." },
+                { q: "She realized she ___ her pencil case at home. (leave)", ans: "had left", clue: "The leaving happened BEFORE she realized it! Use past perfect: had + V3." },
+                { q: "After the boys ___ their lunch, they went out to play. (eat)", ans: "had eaten", clue: "Past perfect: 'had' + past participle of 'eat' (eat → ate → eaten)." },
+                { q: "Before the teacher walked in, Ravi ___ the whiteboard. (clean)", ans: "had cleaned", clue: "Past perfect: 'had' + past participle of 'clean'." },
+                { q: "He couldn't enter the room because he ___ his key. (lose)", ans: "had lost", clue: "He lost the key BEFORE trying to enter! Use 'had lost'." },
+                { q: "By the time the firefighters reached, the fire ___ the roof. (destroy)", ans: "had destroyed", clue: "Earlier past action: 'had' + past participle of 'destroy'." }
+            ],
+            p6_participle: [
+                { q: "Yesterday, the chef ___ the soup before serving it to the guests. (taste)", ans: "tasted", clue: "A completed past action at a specific time ('Yesterday') uses the simple past tense." },
+                { q: "While I ___ to school this morning, I saw a stray kitten. (walk)", ans: "was walking", clue: "An ongoing past action interrupted by another uses the past continuous ('was/were + -ing')." },
+                { q: "By the time the police arrived, the burglar ___ already ___. (flee)", ans: "had fled", clue: "Two past actions: the earlier action uses the past perfect ('had' + past participle of 'flee')." },
+                { q: "She could not buy the ticket because she ___ her wallet at home. (forget)", ans: "had forgotten", clue: "She forgot her wallet BEFORE trying to buy the ticket! Use past perfect ('had + V3')." },
+                { q: "At eight o'clock last night, the children ___ a documentary in the living room. (watch)", ans: "were watching", clue: "An action in progress at a specific time in the past ('At eight o'clock last night') uses past continuous." },
+                { q: "After the wind ___ down, the hikers continued their climb. (die)", ans: "had died", clue: "The wind died down BEFORE they continued climbing — use past perfect ('had died')." },
+                { q: "Last Friday, my cousin ___ me a postcard from Japan. (send)", ans: "sent", clue: "Use the simple past tense of 'send' for a finished action last Friday." },
+                { q: "When the doorbell rang, Mother ___ dinner in the kitchen. (cook)", ans: "was cooking", clue: "Use the past continuous ('was cooking') for the longer action happening when the doorbell rang." },
+                { q: "They realized too late that they ___ the wrong bus. (take)", ans: "had taken", clue: "Taking the wrong bus happened BEFORE they realized it! Use 'had' + past participle of 'take'." },
+                { q: "Hardly had I opened the umbrella when the storm ___. (stop)", ans: "stopped", clue: "With 'Hardly had ... when ...', the second verb takes the simple past tense!" },
+                { q: "Before the exam ended, Marcus ___ his answers twice. (check)", ans: "had checked", clue: "Checking happened BEFORE the exam ended — use past perfect ('had checked')." },
+                { q: "While the boys ___ football, it suddenly started to pour. (play)", ans: "were playing", clue: "Use past continuous ('were playing') for the ongoing action interrupted by the rain." }
+            ],
+            // STELLAR Spelling (P1–P6, Typed) — CCKPS 2026 Official Lists
+            p1_spell: [
+                { q: "Fill in the blank: 'Do you want to come to the ___ with me?' asked Mother. (m _ _ k _ t)", ans: "market", clue: "A place where you buy fresh food, fruits, and vegetables." },
+                { q: "Fill in the blank: Jane was ___ to open her gift box. (e x _ _ t e d)", ans: "excited", clue: "Feeling very happy and eager!" },
+                { q: "Fill in the blank: The ___ lays its eggs on land. (c r o _ _ d i l e)", ans: "crocodile", clue: "A large green reptile with sharp teeth." },
+                { q: "Fill in the blank: Aunty May used a ___ to spread butter on the bread. (k n _ f e)", ans: "knife", clue: "Starts with a silent 'k'!" },
+                { q: "Fill in the blank: The shopping centre was ___ with many people. (c r _ w d e d)", ans: "crowded", clue: "Full of lots of people in one place." },
+                { q: "Fill in the blank: The gardener grew many ___ flowers. (c o l _ _ r f u l)", ans: "colourful", clue: "Remember Singapore/MOE spelling: 'colour' + 'ful'!" },
+                { q: "Fill in the blank: The children sneaked ___ into the bedroom. (q u _ _ t l y)", ans: "quietly", clue: "Opposite of loudly: quiet + ly." },
+                { q: "Fill in the blank: The giant ___ when he did not get his bread. (g r _ m b l e d)", ans: "grumbled", clue: "Complained in a low voice." },
+                { q: "Fill in the blank: Mother made jelly for ___. (d e _ _ e r t)", ans: "dessert", clue: "Sweet food after a meal has 2 's's (des-SERT)!" },
+                { q: "Fill in the blank: The mouse ___ across the floor. (s c _ _ r i e d)", ans: "scurried", clue: "Moved quickly with tiny steps (double 'r')." },
+                { q: "Fill in the blank: Ants are ___ insects. (h a r d _ _ r k i n g)", ans: "hardworking", clue: "Two words joined together: hard + working." },
+                { q: "Fill in the blank: I bumped into my ___ when I took the lift. (n e i _ _ b o u r)", ans: "neighbour", clue: "MOE spelling ends with -our!" },
+                { q: "Fill in the blank: My art teacher taught me how to make a ___. (l _ n t _ r n)", ans: "lantern", clue: "Carried during Mid-Autumn Festival!" },
+                { q: "Fill in the blank: My mother made some ___ dumplings. (d e l _ _ i o u s)", ans: "delicious", clue: "Means very tasty (de-li-cious)." },
+                { q: "Fill in the blank: We like to visit our ___ during Hari Raya. (r e l _ t _ v e s)", ans: "relatives", clue: "People in your extended family!" },
+                { q: "Fill in the blank: I am sorry for breaking your vase ___. (a c c _ d _ n t a l l y)", ans: "accidentally", clue: "By mistake: accident + ally." },
+                { q: "Fill in the blank: We need to show ___ to our elders. (r e _ p _ c t)", ans: "respect", clue: "Being polite and kind to others." },
+                { q: "Fill in the blank: We love to ___ Hari Raya with our family. (c e l _ b r _ t e)", ans: "celebrate", clue: "To mark a happy special occasion!" }
+            ],
+            p2_spell: [
+                { q: "Fill in the blank: 'What a ___ meal!' exclaimed Susan. (d e l _ _ i o u s)", ans: "delicious", clue: "Tasting really yummy! Ends in -cious." },
+                { q: "Fill in the blank: I ___ my food slowly after my tooth fell out. (n _ b _ l e)", ans: "nibble", clue: "Double 'b' in the middle!" },
+                { q: "Fill in the blank: The siblings ___ and hugged each other. (p a n _ _ k e d)", ans: "panicked", clue: "Add 'ck' before -ed for 'panic'!" },
+                { q: "Fill in the blank: This soft bed is so ___. (c o m _ _ r t a b l e)", ans: "comfortable", clue: "com-FORT-able." },
+                { q: "Fill in the blank: Please do not ___ with your siblings. (s q _ _ b b l e)", ans: "squabble", clue: "A small argument; has double 'b'." },
+                { q: "Fill in the blank: We store leftover food in the ___. (r e f _ _ g e r a t o r)", ans: "refrigerator", clue: "A long word for fridge: re-frig-er-a-tor." },
+                { q: "Fill in the blank: She is ___ her food carefully. (c h _ w i n g)", ans: "chewing", clue: "What your teeth do to food before swallowing." },
+                { q: "Fill in the blank: Mrs Lim ___ spilled some water on the floor. (a c c _ d _ n t a l l y)", ans: "accidentally", clue: "By accident! Ends in -ally." },
+                { q: "Fill in the blank: Sarah was feeling ___ when she could not solve the question. (f r _ s t r _ t e d)", ans: "frustrated", clue: "Annoyed because something is hard." },
+                { q: "Fill in the blank: What a ___ butterfly! (b e a u _ _ f u l)", ans: "beautiful", clue: "b-e-a-u-t-i-f-u-l!" },
+                { q: "Fill in the blank: Butterflies drink ___ from flowers. (n _ c t _ r)", ans: "nectar", clue: "Sweet liquid inside flowers." },
+                { q: "Fill in the blank: Crabs have hard outer shells called ___. (e x o _ _ e l e t o n s)", ans: "exoskeletons", clue: "exo (outside) + skeletons!" },
+                { q: "Fill in the blank: A ___ is similar to a turtle. (t o r _ _ i s e)", ans: "tortoise", clue: "Land animal with a hard shell." },
+                { q: "Fill in the blank: We heard a ___ roar of thunder. (d e a _ _ n i n g)", ans: "deafening", clue: "So loud it hurts your ears: deafen + ing." },
+                { q: "Fill in the blank: We had finally arrived at our ___. (d e s _ _ n a t i o n)", ans: "destination", clue: "The place you are travelling to." },
+                { q: "Fill in the blank: The cook ___ the dough to make dumplings. (k n _ _ d e d)", ans: "kneaded", clue: "Starts with a silent 'k'!" },
+                { q: "Fill in the blank: Ben's coins got ___ to the horseshoe magnet. (a t _ _ a c t e d)", ans: "attracted", clue: "Pulled closer (double 't')." },
+                { q: "Fill in the blank: Max has an ___ magnet. (e n _ _ m o u s)", ans: "enormous", clue: "Another word for huge or gigantic!" },
+                { q: "Fill in the blank: Some snakes are dangerous as they are ___. (p o i _ _ n o u s)", ans: "poisonous", clue: "poison + ous." },
+                { q: "Fill in the blank: She felt ___ when it was only a water hose. (r e l _ _ v e d)", ans: "relieved", clue: "No longer worried ('i' before 'e')." },
+                { q: "Fill in the blank: Steve was ___ when his friend lied to him. (f _ r _ o u s)", ans: "furious", clue: "Extremely angry!" },
+                { q: "Fill in the blank: His wound needs ___ medical attention. (i m _ _ d i a t e)", ans: "immediate", clue: "Double 'm' in the middle!" }
+            ],
+            p3_spell: [
+                { q: "Fill in the blank: Inviting a new neighbour over is a friendly ___. (g _ s t _ r e)", ans: "gesture", clue: "A kind action or sign." },
+                { q: "Fill in the blank: Esther is a ___ pupil who always greets her teachers. (c o u r _ _ o u s)", ans: "courteous", clue: "Very polite and respectful." },
+                { q: "Fill in the blank: June is very ___ towards her friends. (c o n _ _ d e r a t e)", ans: "considerate", clue: "Thoughtful of others' feelings." },
+                { q: "Fill in the blank: The ___ boy ran into the burning building. (c o u r _ _ e o u s)", ans: "courageous", clue: "courage + ous!" },
+                { q: "Fill in the blank: Monkeys are known to be ___ animals. (a g _ l e)", ans: "agile", clue: "Able to move quickly and easily." },
+                { q: "Fill in the blank: Lily felt ___ after her swim. (f a _ _ s h e d)", ans: "famished", clue: "Means extremely hungry!" },
+                { q: "Fill in the blank: The young artist showcased his work in an ___. (e x h _ _ i t i o n)", ans: "exhibition", clue: "A public display of art or objects." },
+                { q: "Fill in the blank: Danny gave his mum a ___ of sunflowers. (b o u _ _ e t)", ans: "bouquet", clue: "A bunch of flowers (ends in silent 't')." },
+                { q: "Fill in the blank: The uniform helps to ___ the soldiers in the forest. (c a m _ _ f l a g e)", ans: "camouflage", clue: "Blending in with the surroundings!" },
+                { q: "Fill in the blank: The wildlife centre can ___ many injured animals. (a c _ _ m _ _ d a t e)", ans: "accommodate", clue: "2 'c's and 2 'm's!" },
+                { q: "Fill in the blank: The ___ of an animal is a disastrous outcome. (e x _ _ n c t i o n)", ans: "extinction", clue: "When a species dies out completely." },
+                { q: "Fill in the blank: A wetland is covered or ___ with water. (s a t _ _ a t e d)", ans: "saturated", clue: "Completely soaked!" },
+                { q: "Fill in the blank: Starfish ___ in a matter of minutes out of water. (s u f _ _ c a t e)", ans: "suffocate", clue: "Unable to breathe (double 'f')." },
+                { q: "Fill in the blank: Plants use carbon dioxide during ___. (p h o t _ _ y n t h e s i s)", ans: "photosynthesis", clue: "How plants make food using sunlight!" },
+                { q: "Fill in the blank: Lions and tigers are ___ animals. (c a r _ _ v o r o u s)", ans: "carnivorous", clue: "Meat-eating animals." },
+                { q: "Fill in the blank: My sister was visibly ___ by her friends' teasing. (e m b a _ _ a _ _ e d)", ans: "embarrassed", clue: "Double 'r' AND double 's'!" },
+                { q: "Fill in the blank: Don't you know that ___ kills the cat? (c u r _ _ s i t y)", ans: "curiosity", clue: "Wanting to know or learn about things." },
+                { q: "Fill in the blank: I saw a masked man behaving ___ outside. (s u s _ _ c i o u s l y)", ans: "suspiciously", clue: "Acting in a way that causes doubt." },
+                { q: "Fill in the blank: Immediately, Susan ___ out her handphone. (w h _ _ p e d)", ans: "whipped", clue: "Pulled out very quickly (double 'p')." },
+                { q: "Fill in the blank: My brother was ___ that he missed his favourite food. (d i s _ p p _ i n t e d)", ans: "disappointed", clue: "1 's', 2 'p's: dis-ap-point-ed!" }
+            ],
+            p4_spell: [
+                // Term 2 - Unit 1: The World Beyond Us
+                { q: "Fill in the blank: The campsite is over there, just ___ that hill. (b e _ _ n d)", ans: "beyond", clue: "Further away than something else." },
+                { q: "Fill in the blank: Mother is very ___ with this neighbourhood. (f a _ _ l i a r)", ans: "familiar", clue: "Well known to you from before." },
+                { q: "Fill in the blank: We cannot work ___ for hours without taking a break. (c o n _ _ n u o u s l y)", ans: "continuously", clue: "Without stopping: continuous + ly." },
+                { q: "Fill in the blank: In the solar system, planets ___ around the sun. (o r _ _ t)", ans: "orbit", clue: "Move in a curved path around a star or planet." },
+                { q: "Fill in the blank: Planets move in oval-shaped paths called ___. (e l _ _ p s e s)", ans: "ellipses", clue: "Plural of ellipse (double 'l')." },
+                { q: "Fill in the blank: The latest car model has excellent safety ___. (f e _ _ u r e s)", ans: "features", clue: "Special parts or qualities of something." },
+                { q: "Fill in the blank: A rabbit ___ in the magician's hat. (a p _ _ a r e d)", ans: "appeared", clue: "Double 'p' in the middle!" },
+                { q: "Fill in the blank: The moon ___ light from the sun. (r e _ _ e c t s)", ans: "reflects", clue: "Bounces light back off a surface." },
+                { q: "Fill in the blank: There are three ___ to our project work. (p h _ _ e s)", ans: "phases", clue: "Stages in a process (starts with 'ph')." },
+                { q: "Fill in the blank: Travelling by plane is ___ faster than by car. (i n _ _ n i t e l y)", ans: "infinitely", clue: "Endlessly or enormously: infinite + ly." },
+                // Term 2 - Unit 2: Ruby's Sunflower
+                { q: "Fill in the blank: \"Stop bothering me,\" Tim said ___. (c r o _ _ l y)", ans: "crossly", clue: "In an annoyed or angry way (double 's')." },
+                { q: "Fill in the blank: I stepped on a branch and it ___ under my foot. (s n _ _ p e d)", ans: "snapped", clue: "Broke suddenly with a sharp sound (double 'p')." },
+                { q: "Fill in the blank: Lily ___ up a tree when she saw the bull. (s c r _ _ b l e d)", ans: "scrambled", clue: "Climbed quickly using hands and feet." },
+                { q: "Fill in the blank: My class is ___ a party for Children's Day. (o r g _ _ i s i n g)", ans: "organising", clue: "Singapore/MOE spelling uses '-is-' (not '-iz-')." },
+                { q: "Fill in the blank: The winner will be ___ by the audience. (d e t _ _ m i n e d)", ans: "determined", clue: "Decided or firmly resolved." },
+                { q: "Fill in the blank: She has been ___ on the piano for hours. (p r a _ _ i s i n g)", ans: "practising", clue: "Verb form uses 's' in MOE spelling!" },
+                { q: "Fill in the blank: It is ___ to drink eight glasses of water a day. (i m p _ _ t a n t)", ans: "important", clue: "Of great value or necessity." },
+                { q: "Fill in the blank: I was surprised to ___ a puppy for my birthday. (r e _ _ i v e)", ans: "receive", clue: "'I' before 'e' except after 'c'!" },
+                { q: "Fill in the blank: Looking at the dark clouds, I ___ it will rain. (r e _ _ o n)", ans: "reckon", clue: "Means 'think' or 'suppose' (ck in the middle)." },
+                { q: "Fill in the blank: Jack punched the air with ___ when he won. (d e _ _ g h t)", ans: "delight", clue: "Great pleasure or joy (silent 'gh')." },
+                // Term 3 - Unit 6: Dinosaurs Exist!
+                { q: "Fill in the blank: He was thrilled to be on an ___ to the Amazon Forest. (e x p _ _ i t i o n)", ans: "expedition", clue: "A journey for exploration or research." },
+                { q: "Fill in the blank: Mr Wilson is very ___ and loves exploring caves. (a d v _ _ t u r o u s)", ans: "adventurous", clue: "Willing to take risks and try new things." },
+                { q: "Fill in the blank: John has a vivid ___. (i m a _ _ n a t i o n)", ans: "imagination", clue: "Ability to form pictures or ideas in the mind." },
+                { q: "Fill in the blank: Grandmother's birthday is a special ___. (o c _ _ s i o n)", ans: "occasion", clue: "Double 'c', single 's'!" },
+                { q: "Fill in the blank: Mary ___ cleaned up her room. (r e l _ _ t a n t l y)", ans: "reluctantly", clue: "Doing something unwillingly." },
+                { q: "Fill in the blank: Police are looking for ___ at the crime scene. (e v _ _ e n c e)", ans: "evidence", clue: "Proof or clues that show something is true." },
+                { q: "Fill in the blank: Fans pushed and ___ to get close to the superstar. (s h _ _ e d)", ans: "shoved", clue: "Pushed roughly (past tense of shove)." },
+                { q: "Fill in the blank: Mother was convinced by the ___ salesman. (p e r _ _ a s i v e)", ans: "persuasive", clue: "Good at convincing others." },
+                { q: "Fill in the blank: The tall player stands ___ over his classmates. (t o _ _ r i n g)", ans: "towering", clue: "Rising high above others." },
+                { q: "Fill in the blank: Tom was ___ behind the bushes. (c r o _ _ h i n g)", ans: "crouching", clue: "Bending low close to the ground." },
+                // Term 3 - Unit 7: Heartbeats in the Dark
+                { q: "Fill in the blank: Mr Tan ___ going back to work after his holiday. (d r _ _ d e d)", ans: "dreaded", clue: "Feared something about to happen." },
+                { q: "Fill in the blank: His eyes ___ behind his glasses with an idea. (g l _ n t)", ans: "glint", clue: "To shine with a brief, bright flash." },
+                { q: "Fill in the blank: Open the windows; it is very ___ in here! (s u f _ _ c a t i n g)", ans: "suffocating", clue: "Double 'f' — hard to breathe." },
+                { q: "Fill in the blank: Betty's hair was ___ by her brother. (y _ _ k e d)", ans: "yanked", clue: "Pulled suddenly and sharply." },
+                { q: "Fill in the blank: Grandfather had a ___ face. (w r _ _ k l y)", ans: "wrinkly", clue: "Starts with a silent 'w'!" },
+                { q: "Fill in the blank: The athletes are ___ under the hot sun. (p e r _ _ i r i n g)", ans: "perspiring", clue: "Another word for sweating." },
+                { q: "Fill in the blank: Mrs Tan gave John a ___ when he laughed. (g l _ _ e)", ans: "glare", clue: "An angry, fierce stare." },
+                { q: "Fill in the blank: Always chew before you ___ your food. (s w a _ _ o w)", ans: "swallow", clue: "Double 'l' in the middle!" },
+                { q: "Fill in the blank: He drummed his fingers ___. (i m p _ _ i e n t l y)", ans: "impatiently", clue: "Showing a lack of patience." },
+                { q: "Fill in the blank: The ceiling was ___ with flowers and leaves. (e m b _ _ l i s h e d)", ans: "embellished", clue: "Decorated to look more attractive (double 'l')." }
+            ],
+            p5_spell: [
+                // Term 1 - Set 1–6 highlights
+                { q: "Fill in the blank: Every mouthful was a burst of ___ delight. (c u l _ _ a r y)", ans: "culinary", clue: "Relating to cooking or the kitchen." },
+                { q: "Fill in the blank: He was getting ___ for his mischief. (r e p _ _ m a n d e d)", ans: "reprimanded", clue: "Scolded formally for doing something wrong." },
+                { q: "Fill in the blank: Ron ___ approached the springboard. (h e s _ _ a n t l y)", ans: "hesitantly", clue: "Unsurely; pausing with doubt." },
+                { q: "Fill in the blank: She sat ___ by the window in the rain. (f o r _ _ r n l y)", ans: "forlornly", clue: "Sadly and lonely." },
+                { q: "Fill in the blank: The mishap was a ___ experience. (h u m _ _ i a t i n g)", ans: "humiliating", clue: "Deeply embarrassing." },
+                { q: "Fill in the blank: The ___ dog growled at passers-by. (m e n _ _ i n g)", ans: "menacing", clue: "Threatening or dangerous-looking." },
+                { q: "Fill in the blank: Break-ins are an everyday ___ here. (o c _ _ r r e n c e)", ans: "occurrence", clue: "Double 'c' AND double 'r'!" },
+                { q: "Fill in the blank: There has been a ___ improvement. (n o t _ _ e a b l e)", ans: "noticeable", clue: "Keep the 'e' in notice + able!" },
+                { q: "Fill in the blank: I am not ___ about the terrible meal. (e x a _ _ e r a t i n g)", ans: "exaggerating", clue: "Double 'g' in the middle!" },
+                { q: "Fill in the blank: The thief ___ crept along the corridor. (s t e _ _ t h i l y)", ans: "stealthily", clue: "Quietly and secretly." },
+                { q: "Fill in the blank: You need a password for ___ files. (c o n _ _ d e n t i a l)", ans: "confidential", clue: "Private or secret." },
+                { q: "Fill in the blank: Medicine should not be ___ to children. (a c _ _ s s i b l e)", ans: "accessible", clue: "Double 'c' AND double 's'!" },
+                { q: "Fill in the blank: The meeting ended ___ during the fire. (a b _ _ p t l y)", ans: "abruptly", clue: "Suddenly and unexpectedly." },
+                { q: "Fill in the blank: Report any ___ article on the train. (s u s _ _ c i o u s)", ans: "suspicious", clue: "Seeming dishonest or doubtful." },
+                { q: "Fill in the blank: The Northern Lights is a natural ___. (p h e _ _ m e n o n)", ans: "phenomenon", clue: "Starts with 'ph' (singular form)." },
+                { q: "Fill in the blank: This rollercoaster is an ___ ride! (e x h _ _ a r a t i n g)", ans: "exhilarating", clue: "Very thrilling and exciting." },
+                { q: "Fill in the blank: James loved to read the ___ about dinosaurs. (e n c _ _ l o p e d i a)", ans: "encyclopedia", clue: "A book of knowledge on many subjects." },
+                { q: "Fill in the blank: She showed great ___ in her gymnastics flips. (a g _ _ i t y)", ans: "agility", clue: "Ability to move quickly and easily." },
+                { q: "Fill in the blank: The ___ blew the whistle at the end. (r e f _ _ e e)", ans: "referee", clue: "Ends with double 'e'!" },
+                { q: "Fill in the blank: There was a huge ___ in the hall. (c o m _ _ t i o n)", ans: "commotion", clue: "Double 'm' — noisy confusion." },
+                // Term 2 - Set 1–5 highlights
+                { q: "Fill in the blank: We wrote notes of ___ to frontliners. (g r a _ _ t u d e)", ans: "gratitude", clue: "The feeling of being thankful." },
+                { q: "Fill in the blank: The ___ of the tree stood against the sky. (s i l _ _ u e t t e)", ans: "silhouette", clue: "A dark shape against a bright background." },
+                { q: "Fill in the blank: Everything went according to ___. (s c h _ _ u l e)", ans: "schedule", clue: "Starts with 'sch'!" },
+                { q: "Fill in the blank: You must ___ the truth of her argument. (a c k _ _ w l e d g e)", ans: "acknowledge", clue: "ac + knowledge!" },
+                { q: "Fill in the blank: The aroma of cookies was ___ everyone. (t a n _ _ l i s i n g)", ans: "tantalising", clue: "Teasingly tempting (MOE '-is-')." },
+                { q: "Fill in the blank: The artist ___ painted the skyline. (p a i _ _ t a k i n g l y)", ans: "painstakingly", clue: "With great care and effort." },
+                { q: "Fill in the blank: The lizard's skin acts as ___. (c a m _ _ f l a g e)", ans: "camouflage", clue: "Blends into the surroundings." },
+                { q: "Fill in the blank: I am ___ by his rude behaviour. (a p _ _ l l e d)", ans: "appalled", clue: "Double 'p' AND double 'l'!" },
+                { q: "Fill in the blank: Martin took the ___ to clean the room. (i n i _ _ a t i v e)", ans: "initiative", clue: "Acting first without being asked." },
+                { q: "Fill in the blank: He looked at her ___ for lying blatantly. (a g _ _ s t)", ans: "aghast", clue: "Filled with horror or shock." },
+                { q: "Fill in the blank: She ___ through all the drawers. (r u m _ _ g e d)", ans: "rummaged", clue: "Searched untidily (double 'm')." },
+                // Term 3 - Set 1–6 highlights
+                { q: "Fill in the blank: The unicorn is a ___ creature. (u n _ _ u e)", ans: "unique", clue: "One of a kind." },
+                { q: "Fill in the blank: Learning requires mastering different ___. (t e c _ _ i q u e s)", ans: "techniques", clue: "Ways of doing something skillfully." },
+                { q: "Fill in the blank: Put on your best ___ for the guest. (b e h _ _ i o u r)", ans: "behaviour", clue: "MOE spelling ends in '-our'!" },
+                { q: "Fill in the blank: The class ___ has six members. (c o m _ _ t t e e)", ans: "committee", clue: "Double 'm', double 't', double 'e'!" },
+                { q: "Fill in the blank: Jamie was ___ when she topped the exam. (e c s _ _ t i c)", ans: "ecstatic", clue: "Overwhelmingly happy!" },
+                { q: "Fill in the blank: He is my ___ but not a close friend. (a c q _ _ i n t a n c e)", ans: "acquaintance", clue: "Starts with 'acq-'!" },
+                { q: "Fill in the blank: Beads of ___ glistened on his brow. (p e r _ _ i r a t i o n)", ans: "perspiration", clue: "Sweat." },
+                { q: "Fill in the blank: This hotel offers comfortable ___. (a c _ _ m _ _ d a t i o n)", ans: "accommodation", clue: "2 'c's (cots) and 2 'm's (mattresses)!" },
+                { q: "Fill in the blank: Exercise can help ___ stress and anxiety. (a l _ _ v i a t e)", ans: "alleviate", clue: "Double 'l' — to make less severe." },
+                { q: "Fill in the blank: With careful ___, he drove through. (m a n _ _ u v r i n g)", ans: "manoeuvring", clue: "MOE spelling has 'oeu'!" },
+                { q: "Fill in the blank: He will ___ be here for graduation. (d e f _ _ i t e l y)", ans: "definitely", clue: "Think of 'finite' inside de-FINITE-ly!" },
+                { q: "Fill in the blank: We had a full-dress ___ before the show. (r e h _ _ r s a l)", ans: "rehearsal", clue: "Practice session before a performance." },
+                { q: "Fill in the blank: He did not find the ___ he wanted. (s t a _ _ o n e r y)", ans: "stationery", clue: "Paper & pens ends in '-ery' (like 'er' in paper)!" },
+                { q: "Fill in the blank: We should ___ energy by switching off lights. (c o n _ _ r v e)", ans: "conserve", clue: "Protect or save resources." }
+            ],
+            p6_spell: [
+                // Term 1 - Exercises 2, 4, 6
+                { q: "Fill in the blank: Make sure the entrance is ___ to everyone. (a c _ _ s s i b l e)", ans: "accessible", clue: "Double 'c' AND double 's'!" },
+                { q: "Fill in the blank: She worked hard to ___ her goal. (a c _ _ e v e)", ans: "achieve", clue: "'I' before 'e'!" },
+                { q: "Fill in the blank: He refused to ___ his mistake. (a c k _ _ w l e d g e)", ans: "acknowledge", clue: "ac + knowledge!" },
+                { q: "Fill in the blank: She is a ___ student who checks her work. (c o n _ _ i e n t i o u s)", ans: "conscientious", clue: "con + sci + entious." },
+                { q: "Fill in the blank: The class ___ met after school. (c o m _ _ t t e e)", ans: "committee", clue: "2 'm's, 2 't's, 2 'e's!" },
+                { q: "Fill in the blank: Please do not ___ your friends. (d e _ _ i v e)", ans: "deceive", clue: "'I' before 'e' except after 'c'!" },
+                { q: "Fill in the blank: Good ___ helps us stay focused. (d i s _ _ p l i n e)", ans: "discipline", clue: "Includes 'sci' in the middle." },
+                { q: "Fill in the blank: He was caught in a difficult ___. (d i l _ _ m a)", ans: "dilemma", clue: "Double 'm' in the middle!" },
+                { q: "Fill in the blank: The ___ was very loud and messy. (e m b a _ _ a _ _ m e n t)", ans: "embarrassment", clue: "Double 'r' AND double 's'!" },
+                { q: "Fill in the blank: The ___ takes care of the nation. (g o v _ _ n m e n t)", ans: "government", clue: "Don't forget the silent 'n'!" },
+                { q: "Fill in the blank: Do not ___ your classmates. (h a _ _ s s)", ans: "harass", clue: "1 'r', 2 's's!" },
+                { q: "Fill in the blank: We planned our travel ___ carefully. (i t _ _ e r a r y)", ans: "itinerary", clue: "A detailed travel schedule." },
+                { q: "Fill in the blank: Regular ___ keeps the bus safe. (m a i _ _ e n a n c e)", ans: "maintenance", clue: "main + ten + ance (not 'tain'!)." },
+                { q: "Fill in the blank: The ___ boy hid the chalk. (m i s _ _ i e v o u s)", ans: "mischievous", clue: "No 'i' after the 'v'!" },
+                // Term 2 - Exercises 2, 4, 6
+                { q: "Fill in the blank: Try to ___ him to join the team. (p e r _ _ a d e)", ans: "persuade", clue: "Convince someone to do something." },
+                { q: "Fill in the blank: She is studying ___ at university. (p s y _ _ o l o g y)", ans: "psychology", clue: "Starts with a silent 'p'!" },
+                { q: "Fill in the blank: Please join the ___ quietly. (q u _ _ e)", ans: "queue", clue: "A 'q' followed by 'ueue'!" },
+                { q: "Fill in the blank: We had dinner at a nice ___. (r e s _ _ u r a n t)", ans: "restaurant", clue: "res-TAU-rant." },
+                { q: "Fill in the blank: She danced to the ___ of the music. (r h _ _ h m)", ans: "rhythm", clue: "No standard vowels! r-h-y-t-h-m." },
+                { q: "Fill in the blank: Keep raw meat ___ from cooked food. (s e p _ _ a t e)", ans: "separate", clue: "There is 'a rat' inside sep-A-RAT-e!" },
+                { q: "Fill in the blank: Have we brought ___ water for the hike? (s u f _ _ c i e n t)", ans: "sufficient", clue: "Enough (double 'f')." },
+                { q: "Fill in the blank: Use the ___ to cut the paper. (s c _ _ s o r s)", ans: "scissors", clue: "Starts with 'sc' and has double 's'." },
+                { q: "Fill in the blank: Copying data by hand is very ___. (t e _ _ o u s)", ans: "tedious", clue: "Tiring and boringly slow." },
+                { q: "Fill in the blank: Check your ___ if you have a fever. (t e m _ _ r a t u r e)", ans: "temperature", clue: "tem-PER-a-ture." },
+                { q: "Fill in the blank: The dog looked fierce and ___. (v i _ _ o u s)", ans: "vicious", clue: "Cruel or aggressive (ends in -cious)." },
+                { q: "Fill in the blank: The crowd was ___ after the winning goal. (j u b _ _ a n t)", ans: "jubilant", clue: "Feeling great joy and triumph!" },
+                { q: "Fill in the blank: She was ___ after riding the rollercoaster. (e x h _ _ a r a t e d)", ans: "exhilarated", clue: "Very happy and energised." },
+                { q: "Fill in the blank: Write a lively ___ between the characters. (d i a _ _ g u e)", ans: "dialogue", clue: "Ends in '-gue'." },
+                // Term 3 - Exercises 2, 4, 6
+                { q: "Fill in the blank: She ___ all her tasks on time. (a c _ _ m p l i s h e d)", ans: "accomplished", clue: "Successfully completed (double 'c')." },
+                { q: "Fill in the blank: I bought a ___ from my trip to Japan. (s o u _ _ n i r)", ans: "souvenir", clue: "A keepsake from a holiday." },
+                { q: "Fill in the blank: He spoke with great ___ about the project. (e n t h _ _ i a s m)", ans: "enthusiasm", clue: "Eager interest and excitement." },
+                { q: "Fill in the blank: Laughter can be very ___. (c o n _ _ g i o u s)", ans: "contagious", clue: "Spreads easily from person to person." },
+                { q: "Fill in the blank: Rest well to ___ from your illness. (r e c _ _ e r a t e)", ans: "recuperate", clue: "To recover health or strength." },
+                { q: "Fill in the blank: I felt ___ and sleepy after lunch. (l e t _ _ r g i c)", ans: "lethargic", clue: "Sluggish and lacking energy." },
+                { q: "Fill in the blank: The chef prepared a ___ feast. (s c r _ _ p t i o u s)", ans: "scrumptious", clue: "Extremely delicious!" },
+                { q: "Fill in the blank: They sat together to ___ about old times. (r e m _ _ i s c e)", ans: "reminisce", clue: "Ends in '-isce'!" },
+                { q: "Fill in the blank: His stunt will ___ everyone's safety. (j e o _ _ r d i s e)", ans: "jeopardise", clue: "Put at risk or in danger (MOE '-ise')." },
+                { q: "Fill in the blank: We must ___ to the school rules. (a d _ _ r e)", ans: "adhere", clue: "Stick firmly to or follow." },
+                { q: "Fill in the blank: Please keep your answer short and ___. (c o n _ _ s e)", ans: "concise", clue: "Brief and clear." },
+                { q: "Fill in the blank: It is ___ to argue with him. (f u _ _ l e)", ans: "futile", clue: "Pointless; having no useful result." },
+                { q: "Fill in the blank: Building the model was a ___ task. (l a b _ _ i o u s)", ans: "laborious", clue: "Requiring lots of time and effort." },
+                { q: "Fill in the blank: The donation came from an ___ donor. (a n o _ _ m o u s)", ans: "anonymous", clue: "Without a known name." }
+            ]
+        };
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildQuestionSet(topicId, count = 10) {
+            const pool = QUESTION_BANK[topicId] || QUESTION_BANK.p1_articles;
+            const topic = TOPICS.find(t => t.id === topicId) || TOPICS[0];
+            const isTyped = Boolean(topic.typed);
+            const targetCount = Math.min(count, pool.length);
+            const batch = shuffle(pool).slice(0, targetCount);
+            return batch.map(item => ({
+                q: item.q,
+                opts: item.opts ? shuffle(item.opts) : [],
+                ans: item.ans,
+                clue: item.clue,
+                typed: isTyped || !item.opts || item.opts.length === 0,
+                level: topic.level,
+                topicName: topic.name
+            }));
+        }
+
+        function copyRoomLink() {
+            const code = document.getElementById('mpRoomCodeDisplay').textContent.trim();
+            if (!code || code === '----') return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', code);
+            const shareUrl = url.toString();
+            const btn = document.getElementById('copyRoomLinkBtn');
+
+            const markCopied = () => {
+                playSound('click');
+                btn.innerHTML = '✅ Link Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = '🔗 Copy Invite Link';
+                }, 2200);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(markCopied).catch(() => {
+                    fallbackCopyText(shareUrl, markCopied);
+                });
+            } else {
+                fallbackCopyText(shareUrl, markCopied);
+            }
+        }
+
+        function fallbackCopyText(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            onDone();
+        }
+
+        // ===========================
+        // APP STATE
+        // ===========================
+        let selectedMode = 'blitz';
+        let selectedLevel = 'P1';
+        let selectedTopicId = 'p1_articles';
+        let leaderboardFilter = 'ALL';
+        let leaderboardModeFilter = 'ALL';
+        let gameState = {
+            mode: 'blitz',
+            score: 0,
+            streak: 0,
+            bestStreak: 0,
+            correct: 0,
+            total: 0,
+            lives: 3,
+            timeLeft: 60,
+            maxTime: 60,
+            timerId: null,
+            qTimerId: null,
+            qStartTime: 0,
+            totalTime: 0,
+            currentQuestion: null,
+            questionDeck: [],
+            sharedQuestions: [],
+            questionIndex: 0,
+            isLocked: false,
+            wrongAttemptsThisQ: 0
+        };
+
+        // ===========================
+        // UI INIT & SELECTION
+        // ===========================
+        function initUI() {
+            renderLevelTabs();
+            renderTopics();
+            selectMode(selectedMode, false);
+        }
+
+        function selectMode(mode, play = true) {
+            if (play) playSound('click');
+            selectedMode = mode;
+            document.querySelectorAll('.mode-card').forEach(btn => {
+                const isActive = btn.dataset.mode === mode;
+                btn.classList.toggle('border-amber-300', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                btn.classList.toggle('pulse-glow', isActive);
+            });
+        }
+
+        function renderLevelTabs() {
+            document.getElementById('levelTabs').innerHTML = LEVELS.map(lvl => `
+                <button onclick="selectLevel('${lvl}')" class="px-4 py-1.5 rounded-2xl font-fun font-bold text-sm transition ${selectedLevel === lvl ? 'bg-emerald-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${lvl}
+                </button>
+            `).join('');
+        }
+
+        function selectLevel(lvl) {
+            playSound('click');
+            selectedLevel = lvl;
+            const firstTopic = TOPICS.find(t => t.level === lvl);
+            if (firstTopic) selectedTopicId = firstTopic.id;
+            renderLevelTabs();
+            renderTopics();
+        }
+
+        function renderTopics() {
+            const filtered = TOPICS.filter(t => t.level === selectedLevel);
+            document.getElementById('topicGrid').innerHTML = filtered.map(t => `
+                <button onclick="selectTopic('${t.id}')" class="p-3.5 rounded-2xl border-2 text-left flex items-center gap-3 transition ${selectedTopicId === t.id ? 'border-sky-500 bg-sky-50 shadow-sm' : 'border-slate-100 bg-slate-50 hover:border-slate-300'}">
+                    <span class="text-2xl">${t.icon}</span>
+                    <span class="font-bold text-sm text-slate-700 leading-tight">${t.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectTopic(id) {
+            playSound('click');
+            selectedTopicId = id;
+            renderTopics();
+        }
+
+        // ===========================
+        // GAME START, REMATCH & TIMER
+        // ===========================
+        function startGame() {
+            const nameInput = document.getElementById('playerNameInput');
+            const nameError = document.getElementById('nameErrorMsg');
+            const playerName = nameInput.value.trim();
+
+            if (!playerName) {
+                playSound('wrong');
+                nameError.classList.remove('hidden');
+                nameInput.classList.add('border-rose-400', 'bg-rose-50', 'shake');
+                nameInput.focus();
+                setTimeout(() => nameInput.classList.remove('shake'), 400);
+                return;
+            }
+
+            playSound('click');
+
+            if (selectedMode === 'multiplayer') {
+                document.getElementById('homeScreen').classList.add('hidden');
+                document.getElementById('resultScreen').classList.add('hidden');
+                document.getElementById('mpEntryView').classList.remove('hidden');
+                document.getElementById('mpRoomView').classList.add('hidden');
+                document.getElementById('mpErrorMsg').classList.add('hidden');
+                document.getElementById('mpNicknameInput').value = playerName;
+                document.getElementById('multiplayerLobbyScreen').classList.remove('hidden');
+                return;
+            }
+
+            beginMatch(selectedMode, []);
+        }
+
+        function handlePlayAgain() {
+            playSound('click');
+            if (gameState.mode === 'multiplayer' && window.hasActiveRoom && window.hasActiveRoom()) {
+                if (window.isCurrentRoomHost && window.isCurrentRoomHost()) {
+                    window.hostStartMatch();
+                }
+                return;
+            }
+            beginMatch(selectedMode, []);
+        }
+
+        window.startMultiplayerBattle = function (sharedQuestions) {
+            beginMatch('multiplayer', sharedQuestions);
+        };
+
+        function beginMatch(mode, sharedQuestions) {
+            clearInterval(gameState.timerId);
+            clearInterval(gameState.qTimerId);
+            gameState = {
+                mode,
+                score: 0,
+                streak: 0,
+                bestStreak: 0,
+                correct: 0,
+                total: 0,
+                lives: 3,
+                timeLeft: 60,
+                maxTime: 60,
+                timerId: null,
+                qTimerId: null,
+                qStartTime: 0,
+                totalTime: 0,
+                currentQuestion: null,
+                questionDeck: mode === 'multiplayer' ? [] : buildQuestionSet(selectedTopicId, (QUESTION_BANK[selectedTopicId] || []).length || 30),
+                sharedQuestions: sharedQuestions || [],
+                questionIndex: 0,
+                isLocked: false,
+                wrongAttemptsThisQ: 0
+            };
+
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('multiplayerLobbyScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('feedbackBanner').textContent = '';
+            document.getElementById('clueBox').classList.add('hidden');
+            document.getElementById('mpRoundResultBox').classList.add('hidden');
+            document.getElementById('qTimerBadge').classList.toggle('hidden', mode !== 'multiplayer');
+
+            const timerWrapper = document.getElementById('timerBarWrapper');
+            const timerBar = document.getElementById('timerBar');
+
+            if (mode === 'blitz') {
+                timerWrapper.classList.remove('hidden');
+                timerBar.style.width = '100%';
+                gameState.timerId = setInterval(() => {
+                    gameState.timeLeft -= 1;
+                    timerBar.style.width = `${Math.max(0, (gameState.timeLeft / gameState.maxTime) * 100)}%`;
+                    updateHUD();
+                    if (gameState.timeLeft <= 0) {
+                        clearInterval(gameState.timerId);
+                        endGame();
+                    }
+                }, 1000);
+            } else {
+                timerWrapper.classList.add('hidden');
+            }
+
+            updateHUD();
+            nextQuestion();
+        }
+
+        function updateHUD() {
+            document.getElementById('hudScore').textContent = gameState.score;
+            document.getElementById('hudStreak').innerHTML = `${gameState.streak} <span class="text-base">🔥</span>`;
+            const streakCard = document.getElementById('streakCard');
+            streakCard.classList.toggle('streak-fire', gameState.streak >= 3);
+            streakCard.classList.toggle('border-amber-300', gameState.streak >= 3);
+
+            const lbl = document.getElementById('hudExtraLabel');
+            const val = document.getElementById('hudExtraValue');
+
+            if (gameState.mode === 'survival') {
+                lbl.textContent = 'Lives';
+                val.textContent = '❤️'.repeat(Math.max(0, gameState.lives));
+            } else if (gameState.mode === 'practice') {
+                lbl.textContent = 'Question';
+                val.textContent = `${Math.min(gameState.total + 1, 10)}/10`;
+            } else if (gameState.mode === 'multiplayer') {
+                const maxQ = gameState.sharedQuestions.length || 10;
+                lbl.textContent = 'Question';
+                val.textContent = `${Math.min(gameState.questionIndex + 1, maxQ)}/${maxQ}`;
+            } else {
+                lbl.textContent = 'Time';
+                val.textContent = `${gameState.timeLeft}s`;
+            }
+        }
+
+        function nextQuestion() {
+            gameState.isLocked = false;
+            gameState.wrongAttemptsThisQ = 0;
+            clearInterval(gameState.qTimerId);
+            document.getElementById('mpRoundResultBox').classList.add('hidden');
+            document.getElementById('clueBox').classList.add('hidden');
+
+            let q;
+            if (gameState.mode === 'multiplayer' && gameState.sharedQuestions.length > 0) {
+                if (gameState.questionIndex >= gameState.sharedQuestions.length) {
+                    endGame();
+                    return;
+                }
+                q = gameState.sharedQuestions[gameState.questionIndex];
+            } else {
+                if (gameState.questionDeck.length === 0) {
+                    if (gameState.mode === 'blitz' || gameState.mode === 'survival') {
+                        endGame();
+                        return;
+                    }
+                    gameState.questionDeck = buildQuestionSet(selectedTopicId, (QUESTION_BANK[selectedTopicId] || []).length || 20);
+                }
+                q = gameState.questionDeck.pop();
+            }
+
+            gameState.currentQuestion = q;
+            gameState.qStartTime = Date.now();
+
+            if (gameState.mode === 'multiplayer') {
+                const badge = document.getElementById('qTimerBadge');
+                badge.textContent = '⏱️ 0.0s';
+                gameState.qTimerId = setInterval(() => {
+                    badge.textContent = `⏱️ ${((Date.now() - gameState.qStartTime) / 1000).toFixed(1)}s`;
+                }, 100);
+            }
+
+            document.getElementById('qLevelBadge').textContent = q.level;
+            document.getElementById('qTopicBadge').textContent = q.topicName;
+            document.getElementById('questionText').textContent = q.q;
+
+            const grid = document.getElementById('optionsGrid');
+            const typedBox = document.getElementById('typedAnswerBox');
+
+            if (q.typed) {
+                grid.classList.add('hidden');
+                typedBox.classList.remove('hidden');
+                typedBox.classList.add('flex');
+                const input = document.getElementById('answerInput');
+                const hint = document.getElementById('answerHint');
+                input.value = '';
+                input.disabled = false;
+                input.classList.remove('border-emerald-400', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+                input.placeholder = q.topicName.includes('Synthesis') ? 'Type the full sentence...' : 'Type your answer...';
+                hint.innerHTML = q.topicName.includes('Synthesis')
+                    ? `Include punctuation &amp; capital letters • Press <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">Enter</span>`
+                    : `Press <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">Enter</span> to submit`;
+                setTimeout(() => input.focus(), 50);
+                return;
+            }
+
+            typedBox.classList.add('hidden');
+            typedBox.classList.remove('flex');
+            grid.classList.remove('hidden');
+            const colors = ['from-sky-50 to-blue-50 border-sky-200 hover:border-sky-400', 'from-emerald-50 to-teal-50 border-emerald-200 hover:border-emerald-400', 'from-amber-50 to-yellow-50 border-amber-200 hover:border-amber-400', 'from-fuchsia-50 to-pink-50 border-fuchsia-200 hover:border-fuchsia-400'];
+            const labels = ['A', 'B', 'C', 'D'];
+            grid.innerHTML = q.opts.map((opt, idx) => `
+                <button onclick="selectAnswer(this, ${idx})" data-opt-idx="${idx}" class="option-btn bg-gradient-to-br ${colors[idx % 4]} border-2 rounded-2xl p-4 text-left flex items-center gap-3 font-bold text-slate-800 text-base sm:text-lg">
+                    <span class="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center font-fun font-bold text-sm text-slate-600 shrink-0">${labels[idx]}</span>
+                    <span class="leading-snug">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function normalizeEnglishAnswer(str) {
+            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+        }
+
+        function submitTypedAnswer() {
+            if (gameState.isLocked || !gameState.currentQuestion) return;
+            const input = document.getElementById('answerInput');
+            const rawVal = input.value.trim();
+            if (!rawVal) { input.focus(); return; }
+
+            const isCorrect = normalizeEnglishAnswer(rawVal) === normalizeEnglishAnswer(gameState.currentQuestion.ans);
+            const fb = document.getElementById('feedbackBanner');
+
+            if (isCorrect) {
+                gameState.isLocked = true;
+                clearInterval(gameState.qTimerId);
+                const qTime = Math.max(0.1, (Date.now() - gameState.qStartTime) / 1000);
+                gameState.totalTime += qTime;
+                input.disabled = true;
+                document.getElementById('clueBox').classList.add('hidden');
+                input.classList.remove('border-rose-400', 'bg-rose-50');
+                input.classList.add('border-emerald-400', 'bg-emerald-50');
+
+                if (gameState.wrongAttemptsThisQ === 0) gameState.total += 1;
+                gameState.correct += 1;
+                gameState.streak += 1;
+                if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+                const bonus = Math.min(gameState.streak * 2, 20);
+                gameState.score += 10 + bonus;
+
+                playSound('correct', gameState.streak);
+                if (gameState.streak >= 3 && typeof confetti === 'function') {
+                    confetti({ particleCount: 24, spread: 55, origin: { y: 0.72 } });
+                }
+                fb.innerHTML = `<span class="text-emerald-600">✅ Spot on! +${10 + bonus} (${qTime.toFixed(1)}s)</span>`;
+                updateHUD();
+
+                if (gameState.mode === 'multiplayer') {
+                    if (window.syncMultiplayerRound) {
+                        window.syncMultiplayerRound(gameState.questionIndex, gameState.score, gameState.totalTime, qTime, true);
+                    }
+                    showMpRoundResultsAndAdvance(2200);
+                    return;
+                }
+
+                setTimeout(() => {
+                    if (gameState.mode === 'practice' && gameState.total >= 10) endGame();
+                    else { fb.textContent = ''; nextQuestion(); }
+                }, 650);
+                return;
+            }
+
+            // WRONG ANSWER
+            document.getElementById('questionCard').classList.add('shake');
+            setTimeout(() => document.getElementById('questionCard').classList.remove('shake'), 400);
+
+            if (gameState.mode === 'multiplayer') {
+                gameState.isLocked = true;
+                clearInterval(gameState.qTimerId);
+                const qTime = Math.max(0.1, (Date.now() - gameState.qStartTime) / 1000);
+                gameState.totalTime += qTime;
+                input.disabled = true;
+                input.classList.add('border-rose-400', 'bg-rose-50');
+                gameState.total += 1;
+                gameState.streak = 0;
+                playSound('wrong');
+                fb.innerHTML = `<span class="text-rose-500">❌ Answer: "${gameState.currentQuestion.ans}" (${qTime.toFixed(1)}s)</span>`;
+                updateHUD();
+                if (window.syncMultiplayerRound) {
+                    window.syncMultiplayerRound(gameState.questionIndex, gameState.score, gameState.totalTime, qTime, false);
+                }
+                showMpRoundResultsAndAdvance(2200);
+                return;
+            }
+
+            // SOLO MODES: Clue + Try Again
+            playSound('clue');
+            gameState.streak = 0;
+            input.classList.add('border-rose-400', 'bg-rose-50');
+            if (gameState.wrongAttemptsThisQ === 0) {
+                gameState.total += 1;
+                if (gameState.mode === 'survival') gameState.lives -= 1;
+            }
+            gameState.wrongAttemptsThisQ += 1;
+
+            fb.innerHTML = `<span class="text-rose-500">Not quite! Check the clue &amp; try again 💪</span>`;
+            document.getElementById('clueText').textContent = gameState.currentQuestion.clue || 'Check your spelling and tense carefully!';
+            document.getElementById('clueBox').classList.remove('hidden');
+            updateHUD();
+
+            if (gameState.mode === 'survival' && gameState.lives <= 0) {
+                gameState.isLocked = true;
+                input.disabled = true;
+                fb.innerHTML = `<span class="text-rose-500">❌ Out of lives! Answer: "${gameState.currentQuestion.ans}"</span>`;
+                setTimeout(endGame, 1100);
+                return;
+            }
+            input.focus();
+        }
+
+        function revealAndSkip() {
+            if (gameState.isLocked || !gameState.currentQuestion) return;
+            gameState.isLocked = true;
+            document.getElementById('clueBox').classList.add('hidden');
+            const fb = document.getElementById('feedbackBanner');
+            fb.innerHTML = `<span class="text-indigo-600">Answer: "${gameState.currentQuestion.ans}" — Keep going! 💪</span>`;
+            document.querySelectorAll('#optionsGrid button').forEach((btn, idx) => {
+                btn.disabled = true;
+                if (gameState.currentQuestion.opts[idx] === gameState.currentQuestion.ans) {
+                    btn.classList.add('!bg-emerald-100', '!border-emerald-500', '!text-emerald-800');
+                }
+            });
+            if (gameState.wrongAttemptsThisQ === 0) gameState.total += 1;
+            updateHUD();
+            setTimeout(() => {
+                if (gameState.mode === 'survival' && gameState.lives <= 0) endGame();
+                else if (gameState.mode === 'practice' && gameState.total >= 10) endGame();
+                else { fb.textContent = ''; nextQuestion(); }
+            }, 1300);
+        }
+
+        function selectAnswer(btn, optIdx) {
+            if (gameState.isLocked || !gameState.currentQuestion) return;
+            const chosen = gameState.currentQuestion.opts[optIdx];
+            const isCorrect = chosen === gameState.currentQuestion.ans;
+            const fb = document.getElementById('feedbackBanner');
+
+            if (isCorrect) {
+                gameState.isLocked = true;
+                clearInterval(gameState.qTimerId);
+                const qTime = Math.max(0.1, (Date.now() - gameState.qStartTime) / 1000);
+                gameState.totalTime += qTime;
+                document.getElementById('clueBox').classList.add('hidden');
+                document.querySelectorAll('#optionsGrid button').forEach(b => b.disabled = true);
+                btn.classList.add('!bg-emerald-100', '!border-emerald-500', '!text-emerald-800');
+
+                if (gameState.wrongAttemptsThisQ === 0) gameState.total += 1;
+                gameState.correct += 1;
+                gameState.streak += 1;
+                if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+                const bonus = Math.min(gameState.streak * 2, 20);
+                gameState.score += 10 + bonus;
+
+                playSound('correct', gameState.streak);
+                if (gameState.streak >= 3 && typeof confetti === 'function') {
+                    confetti({ particleCount: 24, spread: 55, origin: { y: 0.72 } });
+                }
+                fb.innerHTML = `<span class="text-emerald-600">✅ Spot on! +${10 + bonus} (${qTime.toFixed(1)}s)</span>`;
+                updateHUD();
+
+                if (gameState.mode === 'multiplayer') {
+                    if (window.syncMultiplayerRound) {
+                        window.syncMultiplayerRound(gameState.questionIndex, gameState.score, gameState.totalTime, qTime, true);
+                    }
+                    showMpRoundResultsAndAdvance(2200);
+                    return;
+                }
+
+                setTimeout(() => {
+                    if (gameState.mode === 'practice' && gameState.total >= 10) endGame();
+                    else { fb.textContent = ''; nextQuestion(); }
+                }, 650);
+                return;
+            }
+
+            // WRONG ANSWER
+            document.getElementById('questionCard').classList.add('shake');
+            setTimeout(() => document.getElementById('questionCard').classList.remove('shake'), 400);
+
+            if (gameState.mode === 'multiplayer') {
+                gameState.isLocked = true;
+                clearInterval(gameState.qTimerId);
+                const qTime = Math.max(0.1, (Date.now() - gameState.qStartTime) / 1000);
+                gameState.totalTime += qTime;
+                document.querySelectorAll('#optionsGrid button').forEach((b, idx) => {
+                    b.disabled = true;
+                    if (gameState.currentQuestion.opts[idx] === gameState.currentQuestion.ans) {
+                        b.classList.add('!bg-emerald-100', '!border-emerald-500');
+                    }
+                });
+                btn.classList.add('!bg-rose-100', '!border-rose-500', '!text-rose-800');
+                gameState.total += 1;
+                gameState.streak = 0;
+                playSound('wrong');
+                fb.innerHTML = `<span class="text-rose-500">❌ Answer: "${gameState.currentQuestion.ans}" (${qTime.toFixed(1)}s)</span>`;
+                updateHUD();
+                if (window.syncMultiplayerRound) {
+                    window.syncMultiplayerRound(gameState.questionIndex, gameState.score, gameState.totalTime, qTime, false);
+                }
+                showMpRoundResultsAndAdvance(2200);
+                return;
+            }
+
+            // SOLO MODES: Clue + Try Again!
+            playSound('clue');
+            gameState.streak = 0;
+            btn.disabled = true;
+            btn.classList.add('!bg-rose-50', '!border-rose-400', 'opacity-65');
+
+            if (gameState.wrongAttemptsThisQ === 0) {
+                gameState.total += 1;
+                if (gameState.mode === 'survival') gameState.lives -= 1;
+            }
+            gameState.wrongAttemptsThisQ += 1;
+
+            fb.innerHTML = `<span class="text-rose-500">Not quite! Check the clue &amp; try again 💪</span>`;
+            const clueBox = document.getElementById('clueBox');
+            document.getElementById('clueText').textContent = gameState.currentQuestion.clue || 'Re-read the sentence carefully and try again!';
+            clueBox.classList.remove('hidden');
+            updateHUD();
+
+            if (gameState.mode === 'survival' && gameState.lives <= 0) {
+                gameState.isLocked = true;
+                fb.innerHTML = `<span class="text-rose-500">❌ Out of lives! Answer: "${gameState.currentQuestion.ans}"</span>`;
+                setTimeout(endGame, 1100);
+            }
+        }
+
+        function showMpRoundResultsAndAdvance(delayMs) {
+            const box = document.getElementById('mpRoundResultBox');
+            box.classList.remove('hidden');
+            document.getElementById('mpRoundCountdown').textContent = `Next in ${Math.ceil(delayMs / 1000)}s...`;
+
+            setTimeout(() => {
+                document.getElementById('feedbackBanner').textContent = '';
+                box.classList.add('hidden');
+                gameState.questionIndex += 1;
+                updateHUD();
+                nextQuestion();
+            }, delayMs);
+        }
+
+        window.refreshMpRoundBox = function (roomData) {
+            const box = document.getElementById('mpRoundResultBox');
+            if (!box || box.classList.contains('hidden')) return;
+            const roundObj = (roomData.roundResults || {})[`q${gameState.questionIndex}`] || {};
+            const entries = Object.values(roundObj).sort((a, b) => {
+                if (a.correct !== b.correct) return a.correct ? -1 : 1;
+                return a.time - b.time;
+            });
+            const listEl = document.getElementById('mpRoundList');
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="text-xs font-bold text-slate-400">Waiting for times...</div>`;
+                return;
+            }
+            listEl.innerHTML = entries.map((e, i) => `
+                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-xl border border-fuchsia-100 text-xs font-bold">
+                    <span class="text-slate-700">${i === 0 && e.correct ? '⚡ ' : ''}${e.name} ${e.correct ? '✅' : '❌'}</span>
+                    <span class="${e.correct ? 'text-emerald-600' : 'text-rose-500'}">${Number(e.time).toFixed(2)}s</span>
+                </div>
+            `).join('');
+        };
+
+        window.renderMultiplayerFinalPodium = function () {
+            const players = window.getCurrentRoomPlayersSorted ? window.getCurrentRoomPlayersSorted() : [];
+            const myId = window.getCurrentUserId ? window.getCurrentUserId() : '';
+            const listEl = document.getElementById('mpFinalList');
+            if (players.length === 0) return;
+
+            const winner = players[0];
+            if (winner.id === myId) {
+                document.getElementById('resEmoji').textContent = '🏆';
+                document.getElementById('resTitle').textContent = 'You Won the Battle!';
+            } else {
+                document.getElementById('resEmoji').textContent = '🎉';
+                document.getElementById('resTitle').textContent = `${winner.name} Won!`;
+            }
+
+            listEl.innerHTML = players.map((p, i) => `
+                <div class="flex items-center justify-between bg-white px-3.5 py-2 rounded-xl border ${i === 0 ? 'border-amber-300 bg-amber-50/50' : 'border-fuchsia-100'}">
+                    <div class="flex items-center gap-2 font-bold text-sm text-slate-800">
+                        <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`}</span>
+                        <span>${p.name}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-fun font-bold text-emerald-600">${p.score || 0} pts</span>
+                        <span class="text-[11px] font-bold text-slate-400 ml-1">(${Number(p.totalTime || 0).toFixed(1)}s)</span>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        function endGame() {
+            clearInterval(gameState.timerId);
+            clearInterval(gameState.qTimerId);
+            playSound('win');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 } });
+            }
+
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const acc = gameState.total > 0 ? Math.round((gameState.correct / gameState.total) * 100) : 0;
+            document.getElementById('resScore').textContent = gameState.score;
+            document.getElementById('resAccuracy').textContent = `${acc}%`;
+
+            const podium = document.getElementById('mpFinalPodium');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+            const rematchHint = document.getElementById('mpRematchHint');
+
+            if (gameState.mode === 'multiplayer') {
+                document.getElementById('resThirdLabel').textContent = 'Total Time';
+                document.getElementById('resStreak').textContent = `${gameState.totalTime.toFixed(1)}s`;
+                podium.classList.remove('hidden');
+                const amHost = window.isCurrentRoomHost && window.isCurrentRoomHost();
+                playAgainBtn.textContent = amHost ? '🔄 Rematch (New Qs!)' : '⏳ Waiting...';
+                playAgainBtn.disabled = !amHost;
+                playAgainBtn.classList.toggle('opacity-60', !amHost);
+                rematchHint.classList.toggle('hidden', amHost);
+                if (window.renderMultiplayerFinalPodium) window.renderMultiplayerFinalPodium();
+            } else {
+                document.getElementById('resEmoji').textContent = '🎉';
+                document.getElementById('resTitle').textContent = 'Awesome Job!';
+                document.getElementById('resThirdLabel').textContent = 'Best Streak';
+                document.getElementById('resStreak').textContent = `${gameState.bestStreak}🔥`;
+                podium.classList.add('hidden');
+                playAgainBtn.textContent = '🔄 Play Again';
+                playAgainBtn.disabled = false;
+                playAgainBtn.classList.remove('opacity-60');
+                rematchHint.classList.add('hidden');
+            }
+
+            saveScore(gameState.score, gameState.mode, selectedLevel);
+        }
+
+        function genCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        }
+
+        function showMpError(msg) {
+            const el = document.getElementById('mpErrorMsg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        // ===========================
+        // LEADERBOARD (Global Cloud, Filtered by Level & Mode)
+        // ===========================
+        function saveScore(score, mode, level) {
+            if (score <= 0) return;
+            const name = document.getElementById('playerNameInput').value.trim() || 'Player';
+            const modeLabel = mode === 'blitz' ? 'Blitz' : mode === 'survival' ? 'Survival' : mode === 'multiplayer' ? 'Multiplayer' : 'Practice';
+            const topic = TOPICS.find(t => t.id === selectedTopicId);
+            const topicName = topic ? topic.name : '';
+            if (window.saveGlobalScore) {
+                window.saveGlobalScore(name, score, modeLabel, level, topicName);
+            }
+        }
+
+        function renderLeaderboardLevelTabs() {
+            const tabs = ['ALL', ...LEVELS];
+            document.getElementById('leaderboardLevelTabs').innerHTML = tabs.map(lvl => `
+                <button onclick="setLeaderboardFilter('${lvl}')" class="px-2.5 py-1 rounded-xl font-fun font-bold text-xs transition ${leaderboardFilter === lvl ? 'bg-amber-400 text-amber-950 shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${lvl === 'ALL' ? 'All Levels' : lvl}
+                </button>
+            `).join('');
+        }
+
+        function renderLeaderboardModeTabs() {
+            document.getElementById('leaderboardModeTabs').innerHTML = MODES_LIST.map(m => `
+                <button onclick="setLeaderboardModeFilter('${m.id}')" class="px-2.5 py-1 rounded-xl font-fun font-bold text-[11px] transition ${leaderboardModeFilter === m.id ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${m.label}
+                </button>
+            `).join('');
+        }
+
+        function setLeaderboardFilter(lvl) {
+            playSound('click');
+            leaderboardFilter = lvl;
+            renderLeaderboardLevelTabs();
+            window.renderGlobalLeaderboard();
+        }
+
+        function setLeaderboardModeFilter(mode) {
+            playSound('click');
+            leaderboardModeFilter = mode;
+            renderLeaderboardModeTabs();
+            window.renderGlobalLeaderboard();
+        }
+
+        window.renderGlobalLeaderboard = function () {
+            const all = window.getGlobalScores ? window.getGlobalScores() : [];
+            const filtered = all.filter(item => {
+                const matchLevel = leaderboardFilter === 'ALL' || item.level === leaderboardFilter;
+                const matchMode = leaderboardModeFilter === 'ALL' || item.mode === leaderboardModeFilter;
+                return matchLevel && matchMode;
+            });
+            const list = filtered.slice(0, 20);
+            const container = document.getElementById('leaderboardList');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center text-slate-400 font-bold py-8">No scores yet for this filter! Be the first champion 🏆</div>`;
+            } else {
+                container.innerHTML = list.map((item, i) => `
+                    <div class="flex items-center justify-between bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="font-fun font-bold text-lg w-6 text-center">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">${item.name}</div>
+                                <div class="text-[11px] font-bold text-slate-400">
+                                    <span class="text-emerald-600">${item.mode}</span> • ${item.level}${item.topic ? ` • ${item.topic}` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="font-fun font-bold text-xl text-emerald-600">${item.score}</div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        function openLeaderboard() {
+            playSound('click');
+            leaderboardFilter = selectedLevel;
+            leaderboardModeFilter = 'ALL';
+            renderLeaderboardLevelTabs();
+            renderLeaderboardModeTabs();
+            window.renderGlobalLeaderboard();
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+            document.getElementById('leaderboardModal').classList.add('flex');
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+            document.getElementById('leaderboardModal').classList.remove('flex');
+        }
+
+        function confirmQuit() {
+            document.getElementById('quitModal').classList.remove('hidden');
+            document.getElementById('quitModal').classList.add('flex');
+        }
+
+        function closeQuitModal() {
+            document.getElementById('quitModal').classList.add('hidden');
+            document.getElementById('quitModal').classList.remove('flex');
+        }
+
+        function executeQuit() {
+            closeQuitModal();
+            goHome();
+        }
+
+        function goHome() {
+            clearInterval(gameState.timerId);
+            clearInterval(gameState.qTimerId);
+            if (window.leaveMultiplayerLobby) window.leaveMultiplayerLobby();
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('mpLiveBoard').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+        }
+
+        // Start!
+        window.onload = function () {
+            initUI();
+            const roomParam = new URLSearchParams(window.location.search).get('room');
+            if (roomParam) {
+                const cleanCode = roomParam.trim().toUpperCase().slice(0, 4);
+                if (cleanCode.length === 4) {
+                    selectMode('multiplayer', false);
+                    document.getElementById('joinRoomCodeInput').value = cleanCode;
+                    document.getElementById('homeScreen').classList.add('hidden');
+                    document.getElementById('mpEntryView').classList.remove('hidden');
+                    document.getElementById('mpRoomView').classList.add('hidden');
+                    document.getElementById('multiplayerLobbyScreen').classList.remove('hidden');
+                }
+            }
+        };
+    </script>
+</body>
+</html>
